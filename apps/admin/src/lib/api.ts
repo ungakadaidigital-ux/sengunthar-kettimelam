@@ -9,7 +9,10 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   headers.set('Content-Type', 'application/json');
   if (adminToken) headers.set('Authorization', `Bearer ${adminToken}`);
 
-  const res = await fetch(`http://localhost:4000/api/v1/admin${path}`, {
+  // Use environment variable or fallback for local dev
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+  
+  const res = await fetch(`${baseUrl}/api/v1/admin${path}`, {
     ...init,
     headers,
   });
