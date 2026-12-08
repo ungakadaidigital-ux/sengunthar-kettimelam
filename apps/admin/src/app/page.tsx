@@ -1,8 +1,20 @@
-export default function AdminDashboard() {
-  return (
-    <div>
-      <h1 style={{ fontSize: '28px', marginBottom: '24px' }}>Admin Dashboard</h1>
-      <p>Welcome to Sengunthar Kettimelam Admin Portal.</p>
-    </div>
-  );
+'use client';
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+
+export default function AdminPage() {
+  const router = useRouter();
+
+  useEffect(() => {
+    // Client-side-ல் மட்டும் இயங்கும்
+    const token = localStorage.getItem('adminToken');
+    if (token) {
+      router.push('/verifications');
+    } else {
+      router.push('/login');
+    }
+  }, [router]);
+
+  return <p>Loading Admin...</p>;
 }
