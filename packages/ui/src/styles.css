@@ -1,0 +1,54 @@
+:root {
+  --primary: #7B1E3A;
+  --primary-hover: #5E1629;
+  --secondary: #C9A227;
+  --bg: #FAF7F5;
+  --bg-card: #FFFFFF;
+  --text: #1F1410;
+  --text-muted: #6B5B52;
+  --border: #E5DDD7;
+  --danger: #B3261E;
+}
+
+body {
+  font-family: 'Inter', 'Noto Sans Tamil', system-ui, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  margin: 0;
+}
+
+.sg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+
+.sg-btn--primary { background: var(--primary); color: white; }
+.sg-btn--primary:hover { background: var(--primary-hover); }
+.sg-btn--secondary { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+.sg-btn--danger { background: var(--danger); color: white; }
+
+.sg-input-wrapper { display: flex; flex-direction: column; gap: 4px; }
+.sg-input-label { font-size: 14px; font-weight: 600; }
+.sg-input {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 15px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.sg-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.sg-card-body { padding: 24px; }
