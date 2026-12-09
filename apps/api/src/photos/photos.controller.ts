@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { PhotosService } from './photos.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
@@ -17,6 +17,11 @@ export class PhotosController {
   @Post()
   addPhoto(@CurrentUser('id') userId: string, @Body() dto: AddPhotoDto) {
     return this.photos.addPhoto(userId, dto.url, dto.privacy);
+  }
+
+  @Delete(':id')
+  deletePhoto(@CurrentUser('id') userId: string, @Param('id') id: string) {
+    return this.photos.deletePhoto(userId, id);
   }
 
   @Get(':profileId')
