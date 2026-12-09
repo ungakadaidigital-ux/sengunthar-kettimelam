@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateProfileDto } from './dto/create-profile.dto';
+import { CreateProfileDto, SearchProfileDto } from './dto';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class ProfilesService {
@@ -34,7 +35,6 @@ export class ProfilesService {
         },
       });
 
-      // DPDP: Record explicit consent for photo sharing
       if (dto.allowPhotoSharing) {
         await tx.consentRecord.create({
           data: { userId, consentType: 'PHOTO_SHARING', policyVersion: 'v1.0', granted: true, grantedAt: new Date() },
@@ -43,5 +43,43 @@ export class ProfilesService {
 
       return profile;
     });
+  }
+
+  async searchProfiles(userId: string, dto: SearchProfileDto) {
+    const { gender, ageMin, ageMax, location, maritalStatus, page = 1, pageSize = 10 } = dto;
+
+    const where: Prisma.MatrimonyProfileWhereInput = {
+      userId: { not: userId }, // Don't show own profile
+      gender: gender ? gender : undefined,
+      maritalStatus: maritalStatus ? maritalStatus : undefined,
+      workLocation: location ? { contains: location, mode: 'insensitive' } : undefined,
+    };
+
+    // Age filtering logic (DOB calculation)
+    if (ageMin || ageMax) {
+      const today = new Date();
+      const minDate = new Date(today.getFullYear() - (ageMax || 70), today.getMonth(), today.getDate());
+      const maxDate = new Date(today.getFullYear() - (ageMin || 18), today.getMonth(), today.getDate());
+      
+      where.dob = {
+        gte: minDate, // Older than min age
+        lte: maxDate, // Younger than max age
+      };
+    }
+
+    const [items, total] = await Promise.all([
+      this.prisma.matrimonyProfile.findMany({
+        where,
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          photos: { where: { isPrimary: true }, select: { url: true, privacy: true } },
+        },
+      }),
+      this.prisma.matrimonyProfile.count({ where }),
+    ]);
+
+    return { items, total, page, pageSize, hasNextPage: page * pageSize < total };
   }
 }
