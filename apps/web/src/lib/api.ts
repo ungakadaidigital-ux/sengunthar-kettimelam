@@ -12,7 +12,6 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   const res = await fetch(`http://localhost:4000/api/v1${path}`, {
     ...init,
     headers,
-    credentials: 'include',
   });
 
   if (!res.ok) {
@@ -24,5 +23,6 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 
 export const api = {
   get: <T>(path: string) => apiFetch<T>(path, { method: 'GET' }),
-  post: <T>(path: string, data: unknown) => apiFetch<T>(path, { method: 'POST', body: JSON.stringify(data) }),
+  post: <T>(path: string, data?: unknown) => apiFetch<T>(path, { method: 'POST', body: data ? JSON.stringify(data) : undefined }),
+  delete: <T>(path: string) => apiFetch<T>(path, { method: 'DELETE' }),
 };
