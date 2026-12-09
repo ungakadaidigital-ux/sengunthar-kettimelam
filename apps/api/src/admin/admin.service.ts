@@ -24,4 +24,17 @@ export class AdminService {
       data: { status, verifiedAt: new Date(), verifiedBy: adminId },
     });
   }
+
+  async getReports() {
+    return this.prisma.report.findMany({
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async resolveReport(reportId: string, status: 'RESOLVED' | 'DISMISSED', adminId: string) {
+    return this.prisma.report.update({
+      where: { id: reportId },
+      data: { status, resolvedBy: adminId, resolvedAt: new Date() },
+    });
+  }
 }
