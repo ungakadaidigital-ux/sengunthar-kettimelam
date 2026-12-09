@@ -5,7 +5,6 @@ import { PrismaService } from '../prisma/prisma.service';
 export class PhotosService {
   constructor(private prisma: PrismaService) {}
 
-  // புதிய புகைப்படத்தைச் சேர்த்தல்
   async addPhoto(userId: string, url: string, privacy: 'PUBLIC' | 'PROTECTED' | 'PRIVATE') {
     const profile = await this.prisma.matrimonyProfile.findUnique({ where: { userId } });
     if (!profile) throw new NotFoundException('Profile not found');
@@ -15,15 +14,23 @@ export class PhotosService {
     });
   }
 
-  // புகைப்படத்தைப் பார்ப்பதற்கான அனுமதி சரிபார்ப்பு
+  async deletePhoto(userId: string, photoId: string) {
+    const photo = await this.prisma.photo.findUnique({
+      where: { id: photoId },
+      include: { profile: true },
+    });
+    if (!photo) throw new NotFoundException('Photo not found');
+    if (photo.profile.userId !== userId) throw new ForbiddenException('Unauthorized');
+
+    return this.prisma.photo.delete({ where: { id: photoId } });
+  }
+
   async getProfilePhotos(profileId: string, viewerId: string) {
     const photos = await this.prisma.photo.findMany({ where: { profileId } });
 
-    // கோரிக்கை விடுத்தவர் இந்தப் ப்ரொஃபைலின் உரிமையாளரா?
     const profile = await this.prisma.matrimonyProfile.findUnique({ where: { id: profileId } });
     const isOwner = profile?.userId === viewerId;
 
-    // இருவருக்கும் இடையே Interest Accept ஆகியுள்ளதா?
     const acceptedInterest = await this.prisma.interest.findFirst({
       where: {
         OR: [
@@ -34,10 +41,10 @@ export class PhotosService {
     });
 
     return photos.filter((photo) => {
-      if (isOwner) return true; // Owner-க்கு எல்லாமே தெரியும்
+      if (isOwner) return true;
       if (photo.privacy === 'PUBLIC') return true;
       if (photo.privacy === 'PROTECTED' && acceptedInterest) return true;
-      return false; // PRIVATE எனில் யாருக்கும் தெரியாது
+      return false;
     });
   }
 }
