@@ -9,14 +9,13 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   headers.set('Content-Type', 'application/json');
   if (adminToken) headers.set('Authorization', `Bearer ${adminToken}`);
 
-  // Next.js Server-Side Build-ல் localhost வேலை செய்யாது. 
-  // எனவே Environment Variable அல்லது Public URL பயன்படுத்த வேண்டும்.
+  // Localhost-க்கு பதிலாக Environment Variable-ஐப் பயன்படுத்தவும்
   const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
   
   const res = await fetch(`${baseUrl}/api/v1/admin${path}`, {
     ...init,
     headers,
-    cache: 'no-store', // Build-time caching-ஐ தடுக்கிறது
+    cache: 'no-store',
   });
 
   if (!res.ok) throw new Error('Admin API Error');
