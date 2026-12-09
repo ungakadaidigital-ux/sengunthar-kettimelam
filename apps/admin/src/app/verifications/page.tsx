@@ -1,39 +1,42 @@
 'use client';
-
 import { useEffect, useState } from 'react';
 import { Card, CardBody, Button } from '@kettimelam/ui';
 import { api } from '@/lib/api';
 
 export default function VerificationsPage() {
   const [profiles, setProfiles] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    // Build-ன் போது அல்ல, Browser-ல் லோட் ஆகும்போது மட்டும் இயங்கும்
-    api.get('/verifications')
-      .then((data) => setProfiles(data as any[]))
-      .catch(() => console.error('Failed to load'))
-      .finally(() => setLoading(false));
-  }, []);
+  const loadData = () => {
+    api.get<any>('/admin/verifications').then(res => setProfiles(res));
+  };
 
-  if (loading) return <p>Loading verifications...</p>;
+  useEffect(() => { loadData(); }, []);
+
+  async function handleAction(id: string, status: 'VERIFIED' | 'REJECTED') {
+    try {
+      await api.post(`/admin/verifications/${id}/review`, { status });
+      loadData();
+    } catch (err) {
+      alert('Action failed');
+    }
+  }
 
   return (
     <div>
-      <h1 style={{ fontSize: '24px', marginBottom: '24px' }}>Profile Verifications</h1>
+      <h1 className="text-2xl font-bold mb-6">Pending Verifications</h1>
       {profiles.length === 0 ? (
-        <Card><CardBody>No pending verifications.</CardBody></Card>
+        <Card><CardBody>No pending requests.</CardBody></Card>
       ) : (
-        profiles.map((p) => (
-          <Card key={p.id} style={{ marginBottom: '16px' }}>
-            <CardBody style={{ display: 'flex', justifyContent: 'space-between' }}>
+        profiles.map(p => (
+          <Card key={p.id} className="mb-4">
+            <CardBody className="flex justify-between items-center">
               <div>
-                <p style={{ fontWeight: 'bold', margin: 0 }}>{p.fullName}</p>
-                <p style={{ fontSize: '14px', color: '#666', margin: 0 }}>ID: {p.idNumber}</p>
+                <p className="font-bold">{p.profile.fullName}</p>
+                <p className="text-sm text-gray-500">ID: {p.idNumber}</p>
               </div>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <Button>Approve</Button>
-                <Button variant="danger">Reject</Button>
+              <div className="flex gap-2">
+                <Button size="sm" onClick={() => handleAction(p.id, 'VERIFIED')}>Approve</Button>
+                <Button size="sm" variant="danger" onClick={() => handleAction(p.id, 'REJECTED')}>Reject</Button>
               </div>
             </CardBody>
           </Card>
