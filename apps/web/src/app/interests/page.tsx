@@ -1,29 +1,15 @@
 'use client';
-
 import { useEffect, useState } from 'react';
-import { Card, CardBody, Button, Badge } from '@kettimelam/ui';
 import { api } from '@/lib/api';
 
-interface InterestData {
-  id: string;
-  status: string;
-  sender: {
-    profile: {
-      fullName: string;
-      occupation: string;
-      workLocation: string;
-    };
-  };
-}
-
 export default function InterestsPage() {
-  const [received, setReceived] = useState<InterestData[]>([]);
-  const [sent, setSent] = useState<InterestData[]>([]);
+  const [received, setReceived] = useState<any[]>([]);
+  const [sent, setSent] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const loadData = async () => {
     try {
-      const res = await api.get<{ received: InterestData[]; sent: InterestData[] }>('/interests/my');
+      const res = await api.get<{ received: any[]; sent: any[] }>('/interests/my');
       setReceived(res.received);
       setSent(res.sent);
     } catch (err) {
@@ -33,61 +19,59 @@ export default function InterestsPage() {
     }
   };
 
-  useEffect(() => {
-    loadData();
-  }, []);
+  useEffect(() => { loadData(); }, []);
 
   async function handleRespond(interestId: string, status: 'ACCEPTED' | 'DECLINED') {
     try {
       await api.patch(`/interests/${interestId}`, { status });
-      loadData(); // Refresh list
+      loadData();
     } catch (err: any) {
       alert(err.message);
     }
   }
 
-  if (isLoading) return <p className="p-8 text-center">Loading interests...</p>;
+  if (isLoading) return <p style={{ textAlign: 'center', marginTop: '40px' }}>Loading interests...</p>;
 
   return (
-    <div className="max-w-4xl mx-auto py-8 px-4">
-      <h1 className="text-2xl font-bold mb-6">My Interests</h1>
+    <div style={{ padding: '24px', maxWidth: '1000px', margin: '0 auto' }}>
+      <h1 className="page-title">My Interests</h1>
       
-      <h2 className="text-lg font-semibold mb-3 text-primary">Received Requests</h2>
+      <h2 style={{ fontSize: '20px', color: 'var(--primary)', marginBottom: '16px' }}>Received Requests</h2>
       {received.length === 0 ? (
-        <Card className="mb-8"><CardBody>No pending requests.</CardBody></Card>
+        <div className="sg-card" style={{ marginBottom: '40px' }}><div className="sg-card-body">No pending requests.</div></div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px', marginBottom: '40px' }}>
           {received.map(i => (
-            <Card key={i.id}>
-              <CardBody className="flex flex-col gap-3">
-                <h3 className="font-bold text-lg">{i.sender.profile?.fullName || 'Unknown'}</h3>
-                <p className="text-sm text-gray-600">{i.sender.profile?.occupation} | {i.sender.profile?.workLocation}</p>
-                <Badge variant={i.status === 'ACCEPTED' ? 'verified' : 'default'}>{i.status}</Badge>
+            <div key={i.id} className="sg-card">
+              <div className="sg-card-body">
+                <h3 style={{ margin: '0 0 8px 0', color: 'var(--text)' }}>{i.sender.profile?.fullName || 'Unknown'}</h3>
+                <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: '0 0 16px 0' }}>{i.sender.profile?.occupation} | {i.sender.profile?.workLocation}</p>
                 
                 {i.status === 'PENDING' && (
-                  <div className="flex gap-2 mt-2">
-                    <Button size="sm" onClick={() => handleRespond(i.id, 'ACCEPTED')}>Accept</Button>
-                    <Button size="sm" variant="danger" onClick={() => handleRespond(i.id, 'DECLINED')}>Decline</Button>
+                  <div style={{ display: 'flex', gap: '12px' }}>
+                    <button className="sg-btn sg-btn--primary" style={{ flex: 1, padding: '8px' }} onClick={() => handleRespond(i.id, 'ACCEPTED')}>Accept</button>
+                    <button className="sg-btn sg-btn--outline" style={{ flex: 1, padding: '8px' }} onClick={() => handleRespond(i.id, 'DECLINED')}>Decline</button>
                   </div>
                 )}
-              </CardBody>
-            </Card>
+                {i.status !== 'PENDING' && <span style={{ fontWeight: 'bold', color: 'var(--primary)' }}>{i.status}</span>}
+              </div>
+            </div>
           ))}
         </div>
       )}
 
-      <h2 className="text-lg font-semibold mb-3 text-primary">Sent Requests</h2>
+      <h2 style={{ fontSize: '20px', color: 'var(--primary)', marginBottom: '16px' }}>Sent Requests</h2>
       {sent.length === 0 ? (
-        <Card><CardBody>You haven't sent any interests yet.</CardBody></Card>
+        <div className="sg-card"><div className="sg-card-body">You haven't sent any interests yet.</div></div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
           {sent.map(i => (
-            <Card key={i.id}>
-              <CardBody>
-                <h3 className="font-bold text-lg">Sent to: {i.sender?.profile?.fullName || 'User'}</h3>
-                <Badge variant={i.status === 'ACCEPTED' ? 'verified' : 'default'}>{i.status}</Badge>
-              </CardBody>
-            </Card>
+            <div key={i.id} className="sg-card">
+              <div className="sg-card-body">
+                <h3 style={{ margin: '0 0 8px 0', color: 'var(--text)' }}>Sent to: {i.sender?.profile?.fullName || 'User'}</h3>
+                <span style={{ fontWeight: 'bold', color: 'var(--primary)' }}>{i.status}</span>
+              </div>
+            </div>
           ))}
         </div>
       )}
