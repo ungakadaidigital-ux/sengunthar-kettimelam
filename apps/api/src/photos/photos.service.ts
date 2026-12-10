@@ -47,4 +47,15 @@ export class PhotosService {
       return false;
     });
   }
+
+  // புதிதாகச் சேர்க்கப்பட்ட மெத்தட்:
+  async getMyPhotos(userId: string) {
+    const profile = await this.prisma.matrimonyProfile.findUnique({ where: { userId } });
+    if (!profile) return [];
+    
+    return this.prisma.photo.findMany({ 
+      where: { profileId: profile.id },
+      orderBy: { createdAt: 'desc' }
+    });
+  }
 }
