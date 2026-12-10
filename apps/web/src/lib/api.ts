@@ -7,13 +7,16 @@ export function setApiAccessToken(token: string | null) {
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   
+  // FormData-ஆக இருந்தால் Content-Type-ஐ நாம் அமைக்கக் கூடாது (Browser தானாகவே அமைத்துக்கொள்ளும்)
   if (!(init.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
   }
   
   if (inMemoryAccessToken) headers.set('Authorization', `Bearer ${inMemoryAccessToken}`);
 
-  const res = await fetch(`http://localhost:4000/api/v1${path}`, {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+  
+  const res = await fetch(`${baseUrl}/api/v1${path}`, {
     ...init,
     headers,
   });
@@ -27,7 +30,15 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 
 export const api = {
   get: <T>(path: string) => apiFetch<T>(path, { method: 'GET' }),
-  post: <T>(path: string, data?: unknown) => apiFetch<T>(path, { method: 'POST', body: data ? JSON.stringify(data) : undefined }),
-  patch: <T>(path: string, data?: unknown) => apiFetch<T>(path, { method: 'PATCH', body: data ? JSON.stringify(data) : undefined }),
+  post: <T>(path: string, data?: unknown) => 
+    apiFetch<T>(path, { 
+      method: 'POST', 
+      body: data instanceof FormData ? data : (data ? JSON.stringify(data) : undefined) 
+    }),
+  patch: <T>(path: string, data?: unknown) => 
+    apiFetch<T>(path, { 
+      method: 'PATCH', 
+      body: data instanceof FormData ? data : (data ? JSON.stringify(data) : undefined) 
+    }),
   delete: <T>(path: string) => apiFetch<T>(path, { method: 'DELETE' }),
 };
