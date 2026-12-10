@@ -28,4 +28,10 @@ export class PhotosController {
   getPhotos(@Param('profileId') profileId: string, @CurrentUser('id') viewerId: string) {
     return this.photos.getProfilePhotos(profileId, viewerId);
   }
+
+  // ... existing imports
+@Get('me')
+getMyPhotos(@CurrentUser('id') userId: string) {
+  return this.photos.getMyPhotos(userId);
+}
 }
