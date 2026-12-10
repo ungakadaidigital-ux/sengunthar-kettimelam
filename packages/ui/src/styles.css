@@ -1,7 +1,9 @@
 :root {
-  --primary: #7B1E3A;
+  --primary: #7B1E3A; /* Maroon */
   --primary-hover: #5E1629;
-  --secondary: #C9A227;
+  --secondary: #C9A227; /* Gold */
+  --secondary-hover: #B5952F;
+  
   --bg: #FAF7F5;
   --bg-card: #FFFFFF;
   --text: #1F1410;
@@ -23,42 +25,77 @@ html, body {
   box-sizing: inherit;
 }
 
+/* Common Buttons */
 .sg-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 16px;
+  padding: 12px 24px;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
   border: none;
   transition: all 0.2s;
+  font-size: 15px;
+  text-decoration: none;
 }
 
 .sg-btn--primary { background: var(--primary); color: white; }
 .sg-btn--primary:hover { background: var(--primary-hover); }
-.sg-btn--secondary { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
-.sg-btn--danger { background: var(--danger); color: white; }
 
-.sg-input-wrapper { display: flex; flex-direction: column; gap: 6px; }
-.sg-input-label { font-size: 13px; font-weight: 600; color: var(--text); }
+.sg-btn--secondary { background: var(--secondary); color: var(--primary); }
+.sg-btn--secondary:hover { background: var(--secondary-hover); }
+
+.sg-btn--outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+
+/* Common Forms */
+.sg-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.sg-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
 .sg-input {
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
   font-size: 15px;
   width: 100%;
-  box-sizing: border-box;
   outline: none;
   transition: border 0.2s;
+  background: white;
 }
-.sg-input:focus { border-color: var(--primary); }
 
+.sg-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(123, 30, 58, 0.1);
+}
+
+/* Common Cards */
 .sg-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.04);
 }
-.sg-card-body { padding: 24px; }
+
+.sg-card-body {
+  padding: 24px;
+}
+
+/* Page Titles */
+.page-title {
+  font-size: 28px;
+  color: var(--primary);
+  font-weight: 700;
+  margin-bottom: 24px;
+  text-align: center;
+}
