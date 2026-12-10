@@ -29,50 +29,37 @@ export default function MatchesPage() {
   }
 
   return (
-    <div>
-      <h1 style={{ fontSize: '28px', fontWeight: 'bold', color: '#7B1E3A', marginBottom: '24px' }}>Find Your Match</h1>
+    <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
+      <h1 className="page-title">Find Your Match</h1>
       
-      {/* Search Filter Bar */}
-      <div style={{ background: 'white', padding: '20px', borderRadius: '12px', border: '1px solid #E5DDD7', display: 'flex', gap: '16px', alignItems: 'flex-end', marginBottom: '32px' }}>
-        <div style={{ flex: 1 }}>
-          <label style={{ fontSize: '13px', fontWeight: 'bold', display: 'block', marginBottom: '6px' }}>Location</label>
-          <input 
-            placeholder="e.g. Chennai, Coimbatore" 
-            value={search.location} 
-            onChange={e => setSearch({...search, location: e.target.value})}
-            style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5DDD7' }}
-          />
+      {/* Search Filter */}
+      <div className="sg-card" style={{ padding: '24px', marginBottom: '40px', display: 'flex', gap: '16px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+        <div className="sg-form-group" style={{ flex: '1 1 300px', marginBottom: 0 }}>
+          <label className="sg-label">Location</label>
+          <input className="sg-input" placeholder="e.g. Chennai, Coimbatore" value={search.location} onChange={e => setSearch({...search, location: e.target.value})} />
         </div>
-        <button 
-          onClick={handleSearch}
-          style={{ background: '#C9A227', color: 'white', padding: '12px 24px', borderRadius: '8px', border: 'none', fontWeight: 'bold', cursor: 'pointer', height: '42px' }}
-        >
+        <button className="sg-btn sg-btn--secondary" style={{ height: '46px' }} onClick={handleSearch} disabled={isLoading}>
           {isLoading ? 'Searching...' : 'Search'}
         </button>
       </div>
 
       {/* Profile Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '24px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px' }}>
         {profiles.map(p => (
-          <div key={p.id} style={{ background: 'white', borderRadius: '16px', overflow: 'hidden', border: '1px solid #E5DDD7', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
-            {/* Profile Image Placeholder */}
-            <div style={{ height: '200px', background: '#F0EBE8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ color: '#C9B8AE', fontSize: '40px' }}>👤</span>
+          <div key={p.id} className="sg-card">
+            <div style={{ height: '220px', background: '#F0EBE8', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#C9B8AE' }}>
+              [ Profile Photo ]
             </div>
-            
-            <div style={{ padding: '20px' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#1F1410', margin: '0 0 4px 0' }}>{p.fullName}</h2>
-              <p style={{ fontSize: '14px', color: '#6B5B52', margin: '0 0 12px 0' }}>{p.occupation || 'Not specified'} | {p.workLocation || 'Location N/A'}</p>
+            <div className="sg-card-body">
+              <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: 'var(--text)', margin: '0 0 8px 0' }}>{p.fullName}</h2>
+              <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: '0 0 16px 0' }}>{p.occupation || 'Not specified'} | {p.workLocation || 'Location N/A'}</p>
               
-              <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
-                <span style={{ background: '#F0EBE8', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', color: '#6B5B52' }}>{p.heightCm} cm</span>
-                <span style={{ background: '#F0EBE8', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', color: '#6B5B52' }}>{p.maritalStatus}</span>
+              <div style={{ display: 'flex', gap: '8px', marginBottom: '20px' }}>
+                <span style={{ background: '#F0EBE8', padding: '4px 10px', borderRadius: '20px', fontSize: '12px', color: 'var(--text-muted)' }}>{p.heightCm} cm</span>
+                <span style={{ background: '#F0EBE8', padding: '4px 10px', borderRadius: '20px', fontSize: '12px', color: 'var(--text-muted)' }}>{p.maritalStatus}</span>
               </div>
 
-              <button 
-                onClick={() => sendInterest(p.userId)}
-                style={{ width: '100%', background: '#7B1E3A', color: 'white', padding: '10px', borderRadius: '8px', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}
-              >
+              <button className="sg-btn sg-btn--primary" style={{ width: '100%' }} onClick={() => sendInterest(p.userId)}>
                 Send Interest
               </button>
             </div>
