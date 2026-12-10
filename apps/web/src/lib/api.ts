@@ -6,7 +6,11 @@ export function setApiAccessToken(token: string | null) {
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
-  headers.set('Content-Type', 'application/json');
+  
+  if (!(init.body instanceof FormData)) {
+    headers.set('Content-Type', 'application/json');
+  }
+  
   if (inMemoryAccessToken) headers.set('Authorization', `Bearer ${inMemoryAccessToken}`);
 
   const res = await fetch(`http://localhost:4000/api/v1${path}`, {
