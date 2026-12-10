@@ -37,7 +37,9 @@ export default function RegisterPage() {
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
       <div style={{ background: 'white', padding: '40px', borderRadius: '16px', boxShadow: '0 8px 24px rgba(0,0,0,0.08)', width: '100%', maxWidth: '400px' }}>
         <h2 style={{ textAlign: 'center', color: '#7B1E3A', marginBottom: '8px', fontSize: '24px' }}>Create an Account</h2>
-        <p style={{ textAlign: 'center', color: '#6B5B52', fontSize: '14px', marginBottom: '24px' }}>Join the Sengunthar Kettimelam community</p>
+        <p style={{ textAlign: 'center', color: '#6B5B52', fontSize: '14px', marginBottom: '24px' }}>
+          உங்கள் வாழ்க்கைத் துணையை இங்கே கண்டறியுங்கள்
+        </p>
         
         {error && <div style={{ background: '#FEE2E2', color: '#B3261E', padding: '10px', borderRadius: '6px', fontSize: '13px', marginBottom: '16px', textAlign: 'center' }}>{error}</div>}
         
