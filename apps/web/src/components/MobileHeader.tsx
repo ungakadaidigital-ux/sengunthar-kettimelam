@@ -16,6 +16,7 @@ export function MobileHeader() {
         <div className="mobile-menu-dropdown">
           <Link href="/matches" onClick={() => setIsOpen(false)}>Find Matches</Link>
           <Link href="/interests" onClick={() => setIsOpen(false)}>Interests</Link>
+          <Link href="/chat" onClick={() => setIsOpen(false)}>Messages</Link>
           <Link href="/horoscope" onClick={() => setIsOpen(false)}>Porutham</Link>
           <Link href="/photos" onClick={() => setIsOpen(false)}>Photos</Link>
           <Link href="/billing" className="nav-btn-gold" onClick={() => setIsOpen(false)}>Go Premium</Link>
