@@ -5,28 +5,36 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { CreateProfileDto, SearchProfileDto } from './dto';
 
 @Controller('profiles')
-@UseGuards(JwtAuthGuard)
 export class ProfilesController {
   constructor(private profiles: ProfilesService) {}
 
+  // Public API for SEO (No Auth Guard)
+  @Get('public/:id')
+  getPublicProfile(@Param('id', ParseUUIDPipe) id: string) {
+    return this.profiles.getPublicProfileById(id);
+  }
+
+  // Protected APIs
   @Get('me')
+  @UseGuards(JwtAuthGuard)
   getMyProfile(@CurrentUser('id') userId: string) {
     return this.profiles.getMyProfile(userId);
   }
 
   @Post()
+  @UseGuards(JwtAuthGuard)
   createProfile(@CurrentUser('id') userId: string, @Body() dto: CreateProfileDto) {
     return this.profiles.createProfile(userId, dto);
   }
 
   @Get('search')
+  @UseGuards(JwtAuthGuard)
   searchProfiles(@CurrentUser('id') userId: string, @Param() dto: SearchProfileDto) {
-    // Note: In production, use @Query() instead of @Param() for search
     return this.profiles.searchProfiles(userId, dto);
   }
 
-  // புதிதாகச் சேர்க்கப்பட்ட API (வரன் விவரம் பெற)
   @Get(':id')
+  @UseGuards(JwtAuthGuard)
   getProfileById(
     @Param('id', ParseUUIDPipe) id: string, 
     @CurrentUser('id') viewerId: string
