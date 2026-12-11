@@ -49,22 +49,18 @@ export class ProfilesService {
     const { gender, ageMin, ageMax, location, maritalStatus, page = 1, pageSize = 10 } = dto;
 
     const where: Prisma.MatrimonyProfileWhereInput = {
-      userId: { not: userId }, // Don't show own profile
+      userId: { not: userId },
       gender: gender ? gender : undefined,
       maritalStatus: maritalStatus ? maritalStatus : undefined,
       workLocation: location ? { contains: location, mode: 'insensitive' } : undefined,
     };
 
-    // Age filtering logic (DOB calculation)
     if (ageMin || ageMax) {
       const today = new Date();
       const minDate = new Date(today.getFullYear() - (ageMax || 70), today.getMonth(), today.getDate());
       const maxDate = new Date(today.getFullYear() - (ageMin || 18), today.getMonth(), today.getDate());
       
-      where.dob = {
-        gte: minDate, // Older than min age
-        lte: maxDate, // Younger than max age
-      };
+      where.dob = { gte: minDate, lte: maxDate };
     }
 
     const [items, total] = await Promise.all([
@@ -81,5 +77,47 @@ export class ProfilesService {
     ]);
 
     return { items, total, page, pageSize, hasNextPage: page * pageSize < total };
+  }
+
+  // புதிதாகச் சேர்க்கப்பட்ட மெத்தட் (வரன் விவரப் பக்கம்)
+  async getProfileById(profileId: string, viewerId: string) {
+    const profile = await this.prisma.matrimonyProfile.findUnique({
+      where: { id: profileId },
+      include: {
+        familyDetails: true,
+        horoscopeDetails: true,
+        photos: true,
+        user: { select: { email: true, phone: true } } // Owner details
+      }
+    });
+
+    if (!profile) throw new NotFoundException('Profile not found');
+
+    // புகைப்பட Privacy சரிபார்ப்பு
+    const isOwner = profile.userId === viewerId;
+    const acceptedInterest = await this.prisma.interest.findFirst({
+      where: {
+        OR: [
+          { senderId: viewerId, receiverId: profile.userId, status: 'ACCEPTED' },
+          { senderId: profile.userId, receiverId: viewerId, status: 'ACCEPTED' },
+        ],
+      },
+    });
+
+    const visiblePhotos = profile.photos.filter(photo => {
+      if (isOwner) return true;
+      if (photo.privacy === 'PUBLIC') return true;
+      if (photo.privacy === 'PROTECTED' && acceptedInterest) return true;
+      return false;
+    });
+
+    // தொடர்பு விவரங்களை (Phone/Email) மறைக்கவும் (Interest Accept ஆகும் வரை)
+    const contactDetails = acceptedInterest || isOwner ? profile.user : null;
+
+    return {
+      ...profile,
+      photos: visiblePhotos,
+      user: contactDetails,
+    };
   }
 }
