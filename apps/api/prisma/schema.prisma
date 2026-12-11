@@ -7,7 +7,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ... (Existing Enums: UserRole, UserStatus, Gender, MaritalStatus, PhotoPrivacy, VerificationStatus, InterestStatus, PaymentStatus, RefundStatus, PlanInterval, SubscriptionStatus, ConsentType, ReportReason, ReportStatus)
+// ... (All existing Enums: UserRole, UserStatus, Gender, MaritalStatus, PhotoPrivacy, VerificationStatus, InterestStatus, PaymentStatus, RefundStatus, PlanInterval, SubscriptionStatus, ConsentType, ReportReason, ReportStatus)
 
 model User {
   id            String     @id @default(uuid()) @db.Uuid
@@ -30,28 +30,40 @@ model User {
   reportsFiled      Report[]           @relation("ReportedBy")
   reportsResolved   Report[]           @relation("ResolvedBy")
   auditLogs         AuditLog[]
-  
-  // Chat Relations
   sentMessages      Message[]          @relation("SentMessages")
   receivedMessages  Message[]          @relation("ReceivedMessages")
+  savedProfiles     SavedProfile[]     // <-- NEW
+  recentlyViewed    RecentlyViewed[]   // <-- NEW
 
   @@index([role, status])
   @@map("users")
 }
 
-// ... (Existing Models: ConsentRecord, AuditLog, MatrimonyProfile, FamilyDetails, HoroscopeDetails, PartnerPreference, Photo, ProfileVerification, Interest, Plan, Subscription, Payment, Report, WebhookEvent)
+// ... (All existing Models: ConsentRecord, AuditLog, MatrimonyProfile, FamilyDetails, HoroscopeDetails, PartnerPreference, Photo, ProfileVerification, Interest, Plan, Subscription, Payment, Report, WebhookEvent, Message)
 
-model Message {
-  id         String   @id @default(uuid()) @db.Uuid
-  senderId   String   @map("sender_id") @db.Uuid
-  receiverId String   @map("receiver_id") @db.Uuid
-  content    String   @db.Text
-  isRead     Boolean  @default(false) @map("is_read")
-  createdAt  DateTime @default(now()) @map("created_at")
+// புதிதாகச் சேர்க்கப்பட்ட மாடல்கள்
+model SavedProfile {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  profileId String   @map("profile_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
 
-  sender   User @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
-  receiver User @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  user    User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profile MatrimonyProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
-  @@index([senderId, receiverId])
-  @@map("messages")
+  @@unique([userId, profileId])
+  @@map("saved_profiles")
+}
+
+model RecentlyViewed {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  profileId String   @map("profile_id") @db.Uuid
+  viewedAt  DateTime @default(now()) @map("viewed_at")
+
+  user    User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profile MatrimonyProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, profileId])
+  @@map("recently_viewed")
 }
