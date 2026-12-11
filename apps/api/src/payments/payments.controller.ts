@@ -2,15 +2,16 @@ import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { PaymentsService } from './payments.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { IsUUID } from 'class-validator';
+import { IsUUID, IsString } from 'class-validator';
 
 class CreateOrderDto {
   @IsUUID() planId!: string;
 }
 
-class VerifyDto {
-  @IsUUID() orderId!: string;
-  @IsUUID() paymentId!: string; // In real Razorpay, this is a string like 'pay_...', but keeping UUID for mock
+class VerifyPaymentDto {
+  @IsString() paymentId!: string;
+  @IsString() orderId!: string;
+  @IsString() signature!: string;
 }
 
 @Controller('payments')
@@ -24,7 +25,7 @@ export class PaymentsController {
   }
 
   @Post('verify')
-  verify(@CurrentUser('id') userId: string, @Body() dto: VerifyDto) {
-    return this.payments.verifyPayment(userId, dto.paymentId, dto.orderId);
+  verifyPayment(@CurrentUser('id') userId: string, @Body() dto: VerifyPaymentDto) {
+    return this.payments.verifyPayment(userId, dto.paymentId, dto.orderId, dto.signature);
   }
 }
