@@ -13,7 +13,8 @@ import { PhotosModule } from './photos/photos.module';
 import { PaymentsModule } from './payments/payments.module';
 import { UsersModule } from './users/users.module';
 import { AdminModule } from './admin/admin.module';
-import { ReportsModule } from './reports/reports.module'; // <-- NEW
+import { ReportsModule } from './reports/reports.module';
+import { ChatModule } from './chat/chat.module'; // <-- NEW
 
 @Module({
   imports: [
@@ -21,8 +22,8 @@ import { ReportsModule } from './reports/reports.module'; // <-- NEW
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     PrismaModule, RedisModule,
     AuthModule, ProfilesModule, HoroscopeModule, InterestsModule, PhotosModule, 
-    PaymentsModule, UsersModule, AdminModule,
-    ReportsModule, // <-- NEW
+    PaymentsModule, UsersModule, AdminModule, ReportsModule,
+    ChatModule, // <-- NEW
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
