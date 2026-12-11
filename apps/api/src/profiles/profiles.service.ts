@@ -40,12 +40,15 @@ export class ProfilesService {
   }
 
   async searchProfiles(userId: string, dto: SearchProfileDto) {
-    const { gender, ageMin, ageMax, location, maritalStatus, page = 1, pageSize = 10 } = dto;
+    const { gender, ageMin, ageMax, location, education, occupation, maritalStatus, page = 1, pageSize = 10 } = dto;
+    
     const where: Prisma.MatrimonyProfileWhereInput = {
       userId: { not: userId },
       gender: gender ? gender : undefined,
       maritalStatus: maritalStatus ? maritalStatus : undefined,
       workLocation: location ? { contains: location, mode: 'insensitive' } : undefined,
+      highestEducation: education ? { contains: education, mode: 'insensitive' } : undefined,
+      occupation: occupation ? { contains: occupation, mode: 'insensitive' } : undefined,
     };
 
     if (ageMin || ageMax) {
@@ -69,10 +72,7 @@ export class ProfilesService {
   async getProfileById(profileId: string, viewerId: string) {
     const profile = await this.prisma.matrimonyProfile.findUnique({
       where: { id: profileId },
-      include: {
-        familyDetails: true, horoscopeDetails: true, photos: true,
-        user: { select: { email: true, phone: true } }
-      }
+      include: { familyDetails: true, horoscopeDetails: true, photos: true, user: { select: { email: true, phone: true } } }
     });
 
     if (!profile) throw new NotFoundException('Profile not found');
@@ -94,19 +94,13 @@ export class ProfilesService {
       return false;
     });
 
-    // Premium Check
     const activeSub = await this.prisma.subscription.findFirst({
       where: { userId: viewerId, status: 'ACTIVE', currentPeriodEnd: { gt: new Date() } }
     });
 
-    // Contact Details: Show only if Owner OR Interest Accepted OR Premium User
     const showContact = isOwner || !!acceptedInterest || !!activeSub;
     const contactDetails = showContact ? profile.user : null;
 
-    return {
-      ...profile,
-      photos: visiblePhotos,
-      user: contactDetails, // null if not premium/accepted
-    };
+    return { ...profile, photos: visiblePhotos, user: contactDetails };
   }
 }
