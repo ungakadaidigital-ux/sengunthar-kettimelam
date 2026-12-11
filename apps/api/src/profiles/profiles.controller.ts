@@ -1,20 +1,18 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Patch, UseGuards } from '@nestjs/common';
 import { ProfilesService } from './profiles.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { CreateProfileDto, SearchProfileDto } from './dto';
+import { CreateProfileDto, SearchProfileDto, UpdatePreferenceDto } from './dto';
 
 @Controller('profiles')
 export class ProfilesController {
   constructor(private profiles: ProfilesService) {}
 
-  // Public API for SEO (No Auth Guard)
   @Get('public/:id')
   getPublicProfile(@Param('id', ParseUUIDPipe) id: string) {
     return this.profiles.getPublicProfileById(id);
   }
 
-  // Protected APIs
   @Get('me')
   @UseGuards(JwtAuthGuard)
   getMyProfile(@CurrentUser('id') userId: string) {
@@ -31,6 +29,18 @@ export class ProfilesController {
   @UseGuards(JwtAuthGuard)
   searchProfiles(@CurrentUser('id') userId: string, @Param() dto: SearchProfileDto) {
     return this.profiles.searchProfiles(userId, dto);
+  }
+
+  @Get('preferences')
+  @UseGuards(JwtAuthGuard)
+  getPreferences(@CurrentUser('id') userId: string) {
+    return this.profiles.getPreferences(userId);
+  }
+
+  @Patch('preferences')
+  @UseGuards(JwtAuthGuard)
+  updatePreferences(@CurrentUser('id') userId: string, @Body() dto: UpdatePreferenceDto) {
+    return this.profiles.updatePreferences(userId, dto);
   }
 
   @Get(':id')
