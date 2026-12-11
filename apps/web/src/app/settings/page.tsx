@@ -1,18 +1,24 @@
 'use client';
-import { Card, CardBody, Button } from '@kettimelam/ui';
-import { api } from '@/lib/api';
+
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { api } from '@/lib/api';
 
 export default function SettingsPage() {
+  const router = useRouter();
   const [isDeleting, setIsDeleting] = useState(false);
+  const [confirmText, setConfirmText] = useState('');
 
   async function handleDelete() {
-    if (!confirm('Are you sure? This action cannot be undone.')) return;
+    if (confirmText !== 'DELETE') {
+      alert('Please type DELETE to confirm.');
+      return;
+    }
     
     setIsDeleting(true);
     try {
       await api.delete('/users/me');
-      alert('Account deleted permanently.');
+      alert('Account deleted successfully.');
       window.location.href = '/';
     } catch (err: any) {
       alert(err.message);
@@ -22,20 +28,40 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto py-8">
-      <h1 className="text-2xl font-bold mb-6">Settings</h1>
+    <div style={{ maxWidth: '600px', margin: '40px auto', padding: '0 24px' }}>
+      <h1 className="page-title">Account Settings</h1>
       
-      <Card className="border-2 border-danger">
-        <CardBody className="flex flex-col gap-4">
-          <h2 className="text-lg font-bold text-danger">Danger Zone</h2>
-          <p className="text-sm text-gray-600">
-            Deleting your account will permanently remove your profile, photos, and all data according to DPDP Act 2023. This cannot be undone.
+      <div className="sg-card" style={{ border: '2px solid var(--danger)' }}>
+        <div className="sg-card-body">
+          <h2 style={{ color: 'var(--danger)', marginTop: 0 }}>Danger Zone</h2>
+          <p style={{ color: 'var(--text-muted)', fontSize: '14px', lineHeight: '1.6' }}>
+            Deleting your account will permanently remove your profile, photos, and all data. This action cannot be undone.
           </p>
-          <Button variant="danger" onClick={handleDelete} disabled={isDeleting}>
+          
+          <div className="sg-form-group" style={{ marginTop: '24px' }}>
+            <label className="sg-label">Type <strong>DELETE</strong> to confirm</label>
+            <input 
+              className="sg-input" 
+              value={confirmText} 
+              onChange={e => setConfirmText(e.target.value)} 
+              placeholder="DELETE"
+            />
+          </div>
+
+          <button 
+            onClick={handleDelete} 
+            disabled={isDeleting || confirmText !== 'DELETE'}
+            style={{ 
+              background: 'var(--danger)', color: 'white', padding: '12px 24px', 
+              border: 'none', borderRadius: '6px', fontWeight: 'bold', 
+              cursor: confirmText === 'DELETE' ? 'pointer' : 'not-allowed',
+              opacity: confirmText === 'DELETE' ? 1 : 0.5
+            }}
+          >
             {isDeleting ? 'Deleting...' : 'Delete My Account'}
-          </Button>
-        </CardBody>
-      </Card>
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
