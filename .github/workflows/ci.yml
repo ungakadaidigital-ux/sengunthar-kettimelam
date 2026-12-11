@@ -1,47 +1,89 @@
-name: CI Pipeline
+name: CI - Validate & Build
 
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch: # கைமுறையாக ரன் செய்ய இது உதவும்
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
 
+    # Testing-க்கு தேவையான Database மற்றும் Redis
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sengunthar_kettimelam
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/sengunthar_kettimelam?schema=public"
+      REDIS_URL: "redis://localhost:6379"
+      JWT_ACCESS_SECRET: "dummy-secret-for-build-must-be-long-enough"
+      JWT_REFRESH_SECRET: "dummy-secret-for-build-must-be-long-enough"
+      ADMIN_JWT_ACCESS_SECRET: "dummy-secret-for-build-must-be-long-enough"
+      ADMIN_JWT_REFRESH_SECRET: "dummy-secret-for-build-must-be-long-enough"
+      WEB_ORIGIN: "http://localhost:3000,http://localhost:3001"
+
     steps:
-      - name: Checkout Repository
+      - name: 📥 Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup pnpm
+      - name: 🥟 Setup pnpm
         uses: pnpm/action-setup@v3
         with:
           version: 9.15.0
 
-      - name: Setup Node.js
+      - name: 🟢 Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: 'pnpm'
 
-      - name: Install Dependencies
+      - name: 📦 Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build Shared Package
-        run: pnpm --filter @kettimelam/shared build
+      - name: 🔍 Validate Prisma Schema
+        run: pnpm --filter @kettimelam/api exec prisma validate --schema=prisma/schema.prisma
 
-      - name: Build UI Package
-        run: pnpm --filter @kettimelam/ui build
-
-      - name: Generate Prisma Client
+      - name: 🏗️ Generate Prisma Client
         run: pnpm --filter @kettimelam/api prisma:generate
 
-      - name: Build API
+      - name: 🗄️ Run Database Migrations
+        run: pnpm --filter @kettimelam/api exec prisma migrate deploy --schema=prisma/schema.prisma
+
+      - name: 🔨 Build Shared Package
+        run: pnpm --filter @kettimelam/shared build
+
+      - name: 🔨 Build UI Package
+        run: pnpm --filter @kettimelam/ui build
+
+      - name: 🔨 Build API (NestJS)
         run: pnpm --filter @kettimelam/api build
 
-      - name: Build Web App
+      - name: 🔨 Build Web (Next.js)
         run: pnpm --filter @kettimelam/web build
 
-      - name: Build Admin App
+      - name: 🔨 Build Admin (Next.js)
         run: pnpm --filter @kettimelam/admin build
