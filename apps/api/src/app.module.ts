@@ -11,18 +11,14 @@ import { HoroscopeModule } from './horoscope/horoscope.module';
 import { InterestsModule } from './interests/interests.module';
 import { PhotosModule } from './photos/photos.module';
 import { PaymentsModule } from './payments/payments.module';
-import { UsersModule } from './users/users.module';
-import { AdminModule } from './admin/admin.module';
-import { UploadModule } from './upload/upload.module'; // <-- NEW
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     PrismaModule, RedisModule,
-    AuthModule, ProfilesModule, HoroscopeModule, InterestsModule,
-    PhotosModule, PaymentsModule, UsersModule, AdminModule,
-    UploadModule, // <-- NEW
+    AuthModule, ProfilesModule, HoroscopeModule, InterestsModule, PhotosModule, 
+    PaymentsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
