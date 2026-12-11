@@ -1,74 +1,60 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Card, CardBody, Button, Badge } from '@kettimelam/ui';
 import { api } from '@/lib/api';
 
 interface ReportData {
   id: string;
   reason: string;
   description: string;
-  status: string;
   createdAt: string;
+  reporter: { email: string | null; phone: string | null };
 }
 
-export default function ReportsPage() {
+export default function AdminReportsPage() {
   const [reports, setReports] = useState<ReportData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const loadData = async () => {
-    try {
-      const res = await api.get<ReportData[]>('/admin/reports');
-      setReports(res);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsLoading(false);
-    }
+  const loadData = () => {
+    api.get<ReportData[]>('/reports')
+      .then(res => setReports(res))
+      .catch(() => alert('Failed to load reports'))
+      .finally(() => setIsLoading(false));
   };
 
-  useEffect(() => {
-    loadData();
-  }, []);
+  useEffect(() => { loadData(); }, []);
 
   async function handleResolve(id: string, status: 'RESOLVED' | 'DISMISSED') {
     try {
-      await api.post(`/admin/reports/${id}/resolve`, { status });
+      await api.patch(`/reports/${id}`, { status });
       loadData();
     } catch (err: any) {
       alert(err.message);
     }
   }
 
-  if (isLoading) return <p className="p-8">Loading reports...</p>;
+  if (isLoading) return <p style={{ padding: '24px' }}>Loading reports...</p>;
 
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-bold mb-6">User Reports</h1>
+    <div style={{ padding: '32px' }}>
+      <h1 style={{ fontSize: '28px', marginBottom: '24px' }}>User Reports</h1>
       {reports.length === 0 ? (
-        <Card><CardBody>No reports to show.</CardBody></Card>
+        <p>No open reports.</p>
       ) : (
         reports.map(report => (
-          <Card key={report.id} className="mb-4">
-            <CardBody className="flex flex-col gap-3">
-              <div className="flex justify-between items-start">
-                <div>
-                  <h3 className="font-bold text-danger">{report.reason}</h3>
-                  <p className="text-sm">{report.description}</p>
-                  <p className="text-xs text-gray-500 mt-1">Reported on: {new Date(report.createdAt).toLocaleDateString()}</p>
-                </div>
-                <Badge variant={report.status === 'RESOLVED' ? 'verified' : 'default'}>
-                  {report.status}
-                </Badge>
-              </div>
-              {report.status === 'OPEN' && (
-                <div className="flex gap-2 mt-2">
-                  <Button size="sm" onClick={() => handleResolve(report.id, 'RESOLVED')}>Resolve</Button>
-                  <Button size="sm" variant="danger" onClick={() => handleResolve(report.id, 'DISMISSED')}>Dismiss</Button>
-                </div>
-              )}
-            </CardBody>
-          </Card>
+          <div key={report.id} style={{ background: 'white', padding: '24px', borderRadius: '12px', border: '1px solid #E5DDD7', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <div>
+              <h3 style={{ color: '#B3261E', margin: '0 0 8px 0' }}>{report.reason}</h3>
+              <p style={{ margin: '0 0 8px 0', fontSize: '14px' }}>{report.description}</p>
+              <p style={{ margin: 0, fontSize: '12px', color: '#666' }}>
+                Reported by: {report.reporter.email || report.reporter.phone} | Date: {new Date(report.createdAt).toLocaleDateString()}
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button onClick={() => handleResolve(report.id, 'RESOLVED')} style={{ background: '#1E7B4A', color: 'white', border: 'none', padding: '8px 16px', borderRadius: '6px', cursor: 'pointer' }}>Resolve</button>
+              <button onClick={() => handleResolve(report.id, 'DISMISSED')} style={{ background: 'transparent', border: '1px solid #ccc', padding: '8px 16px', borderRadius: '6px', cursor: 'pointer' }}>Dismiss</button>
+            </div>
+          </div>
         ))
       )}
     </div>
