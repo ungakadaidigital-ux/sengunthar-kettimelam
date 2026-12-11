@@ -14,9 +14,7 @@ export class AdminService {
   }
 
   async verifyProfile(verificationId: string, status: 'VERIFIED' | 'REJECTED', adminId: string) {
-    const verification = await this.prisma.profileVerification.findUnique({
-      where: { id: verificationId },
-    });
+    const verification = await this.prisma.profileVerification.findUnique({ where: { id: verificationId } });
     if (!verification) throw new NotFoundException('Verification request not found');
 
     return this.prisma.profileVerification.update({
@@ -25,8 +23,14 @@ export class AdminService {
     });
   }
 
+  // புதிதாகச் சேர்க்கப்பட்ட மெத்தட்கள்
   async getReports() {
     return this.prisma.report.findMany({
+      where: { status: 'OPEN' },
+      include: {
+        reporter: { select: { email: true, phone: true } },
+        resolver: { select: { email: true, phone: true } }
+      },
       orderBy: { createdAt: 'desc' },
     });
   }
