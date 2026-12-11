@@ -1,5 +1,6 @@
 {
-  "installCommand": "npx pnpm@9.15.0 install",
-  "buildCommand": "npx pnpm@9.15.0 --filter @kettimelam/shared build && npx pnpm@9.15.0 --filter @kettimelam/ui build && npx pnpm@9.15.0 run build",
+  "framework": "nextjs",
+  "installCommand": "npx pnpm@9.15.0 install --frozen-lockfile",
+  "buildCommand": "npx pnpm@9.15.0 --filter @kettimelam/shared build && npx pnpm@9.15.0 --filter @kettimelam/ui build && npx pnpm@9.15.0 --filter @kettimelam/web build",
   "outputDirectory": ".next"
 }
