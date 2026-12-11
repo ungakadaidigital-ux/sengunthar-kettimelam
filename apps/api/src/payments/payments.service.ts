@@ -17,79 +17,63 @@ export class PaymentsService {
 
   async createOrder(userId: string, planId: string) {
     const plan = await this.prisma.plan.findUnique({ where: { id: planId } });
-    if (!plan || plan.price.toNumber() === 0) {
-      throw new BadRequestException('Invalid paid plan');
-    }
+    if (!plan || plan.price.toNumber() === 0) throw new BadRequestException('Invalid plan');
 
-    // Amount in paise (1 INR = 100 paise)
     const amountInPaise = Math.round(Number(plan.price) * 100);
-
     const order = await this.razorpay.orders.create({
-      amount: amountInPaise,
-      currency: plan.currency,
-      receipt: `rcpt_${userId.substring(0, 8)}_${Date.now()}`,
+      amount: amountInPaise, currency: plan.currency, receipt: `rcpt_${userId.substring(0, 8)}_${Date.now()}`,
     });
 
     await this.prisma.payment.create({
-      data: {
-        userId,
-        planId: plan.id,
-        razorpayOrderId: order.id,
-        amount: plan.price,
-        status: 'CREATED',
-      },
+      data: { userId, planId: plan.id, razorpayOrderId: order.id, amount: plan.price, status: 'CREATED' },
     });
 
-    return {
-      orderId: order.id,
-      amount: order.amount,
-      currency: order.currency,
-      keyId: this.config.get<string>('RAZORPAY_KEY_ID') || 'rzp_test_dummy',
-    };
+    return { orderId: order.id, amount: order.amount, currency: order.currency, keyId: this.config.get<string>('RAZORPAY_KEY_ID') };
   }
 
   async verifyPayment(userId: string, paymentId: string, orderId: string, signature: string) {
     const secret = this.config.get<string>('RAZORPAY_KEY_SECRET') || 'dummy_secret';
-    
-    // 1. Verify Signature
     const body = orderId + '|' + paymentId;
     const expectedSignature = crypto.createHmac('sha256', secret).update(body).digest('hex');
     
-    if (expectedSignature !== signature) {
-      throw new BadRequestException('Invalid payment signature');
-    }
+    if (expectedSignature !== signature) throw new BadRequestException('Invalid signature');
 
-    const payment = await this.prisma.payment.findFirst({
-      where: { userId, razorpayOrderId: orderId },
-    });
+    const payment = await this.prisma.payment.findFirst({ where: { userId, razorpayOrderId: orderId } });
     if (!payment) throw new NotFoundException('Payment not found');
 
-    // 2. Activate Subscription
     return this.prisma.$transaction(async (tx) => {
-      await tx.payment.update({
-        where: { id: payment.id },
-        data: { status: 'CAPTURED', razorpayPaymentId: paymentId },
-      });
-
-      // Cancel any existing active subscription
-      await tx.subscription.updateMany({
-        where: { userId, status: 'ACTIVE' },
-        data: { status: 'CANCELLED', cancelledAt: new Date() },
-      });
+      await tx.payment.update({ where: { id: payment.id }, data: { status: 'CAPTURED', razorpayPaymentId: paymentId } });
+      await tx.subscription.updateMany({ where: { userId, status: 'ACTIVE' }, data: { status: 'CANCELLED', cancelledAt: new Date() } });
 
       const periodEnd = new Date();
-      periodEnd.setMonth(periodEnd.getMonth() + 1); // 1 Month validity
+      periodEnd.setMonth(periodEnd.getMonth() + 1);
 
       await tx.subscription.create({
-        data: {
-          userId,
-          planId: payment.planId!,
-          status: 'ACTIVE',
-          currentPeriodEnd: periodEnd,
-        },
+        data: { userId, planId: payment.planId!, status: 'ACTIVE', currentPeriodEnd: periodEnd },
       });
 
-      return { success: true, message: 'Premium Activated' };
+      return { success: true };
+    });
+  }
+
+  async getMySubscription(userId: string) {
+    const sub = await this.prisma.subscription.findFirst({
+      where: { userId, status: 'ACTIVE', currentPeriodEnd: { gt: new Date() } },
+      include: { plan: true }
+    });
+    if (!sub) return { isPremium: false, subscription: null };
+    return { isPremium: true, subscription: sub };
+  }
+
+  async cancelSubscription(userId: string) {
+    const sub = await this.prisma.subscription.findFirst({
+      where: { userId, status: 'ACTIVE' }
+    });
+    if (!sub) throw new NotFoundException('No active subscription found');
+
+    return this.prisma.subscription.update({
+      where: { id: sub.id },
+      data: { status: 'CANCELLED', cancelledAt: new Date() }
     });
   }
 }
