@@ -9,6 +9,7 @@ export default function ProfileClient({ id }: { id: string }) {
   const router = useRouter();
   const [profile, setProfile] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSaved, setIsSaved] = useState(false);
 
   const [showReport, setShowReport] = useState(false);
   const [reportReason, setReportReason] = useState('FAKE_PROFILE');
@@ -16,10 +17,36 @@ export default function ProfileClient({ id }: { id: string }) {
 
   useEffect(() => {
     if (!id) return;
+    
+    // Record the view
+    api.post(`/activity/view/${id}`).catch(() => {});
+
     api.get(`/profiles/${id}`)
-      .then(res => { setProfile(res); setIsLoading(false); })
+      .then(res => { 
+        setProfile(res); 
+        setIsLoading(false); 
+        // Check if already saved
+        return api.get<any[]>('/activity/saved');
+      })
+      .then(saved => {
+        if (saved && saved.some(s => s.profileId === id)) setIsSaved(true);
+      })
       .catch(() => setIsLoading(false));
   }, [id]);
+
+  async function toggleSave() {
+    try {
+      if (isSaved) {
+        await api.delete(`/activity/save/${id}`);
+        setIsSaved(false);
+      } else {
+        await api.post(`/activity/save/${id}`);
+        setIsSaved(true);
+      }
+    } catch (err: any) {
+      alert(err.message);
+    }
+  }
 
   async function sendInterest() {
     try {
@@ -36,11 +63,6 @@ export default function ProfileClient({ id }: { id: string }) {
     } catch (err: any) { alert(err.message); }
   }
 
-  function shareOnWhatsApp() {
-    const text = `Check out this profile on Sengunthar Kettimelam: ${profile.fullName}, ${profile.occupation}. ${window.location.href}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-  }
-
   if (isLoading) return <p style={{ textAlign: 'center', marginTop: '50px' }}>Loading...</p>;
   if (!profile) return <p style={{ textAlign: 'center', marginTop: '50px' }}>Profile not found.</p>;
 
@@ -49,8 +71,11 @@ export default function ProfileClient({ id }: { id: string }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
         <Link href="/matches" style={{ color: 'var(--primary)', fontWeight: 'bold' }}>← Back</Link>
         <div style={{ display: 'flex', gap: '12px' }}>
-          <button onClick={shareOnWhatsApp} style={{ background: '#25D366', color: 'white', border: 'none', padding: '8px 16px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}>
-            Share WhatsApp
+          <button onClick={toggleSave} style={{ background: isSaved ? 'var(--primary)' : 'transparent', color: isSaved ? 'white' : 'var(--primary)', border: '1px solid var(--primary)', padding: '8px 16px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}>
+            {isSaved ? '★ Saved' : '☆ Save'}
+          </button>
+          <button onClick={() => setShowReport(true)} style={{ background: 'transparent', color: 'var(--danger)', border: '1px solid var(--danger)', padding: '8px 16px', borderRadius: '6px', cursor: 'pointer' }}>
+            🚩 Report
           </button>
           <button onClick={sendInterest} className="sg-btn sg-btn--primary">Send Interest</button>
         </div>
@@ -64,8 +89,8 @@ export default function ProfileClient({ id }: { id: string }) {
             <select className="sg-input" value={reportReason} onChange={e => setReportReason(e.target.value)}>
               <option value="FAKE_PROFILE">Fake Profile</option>
               <option value="HARASSMENT">Harassment</option>
-              <option value="ABUSE">Abuse</option>
-              <option value="SCAM">Scam / Asking Money</option>
+              <option value="SCAM">Scam</option>
+              <option value="OTHER">Other</option>
             </select>
           </div>
           <div className="sg-form-group">
