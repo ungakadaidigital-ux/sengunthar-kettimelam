@@ -11,6 +11,9 @@ import { HoroscopeModule } from './horoscope/horoscope.module';
 import { InterestsModule } from './interests/interests.module';
 import { PhotosModule } from './photos/photos.module';
 import { PaymentsModule } from './payments/payments.module';
+import { UsersModule } from './users/users.module';
+import { AdminModule } from './admin/admin.module';
+import { ReportsModule } from './reports/reports.module'; // <-- NEW
 
 @Module({
   imports: [
@@ -18,7 +21,8 @@ import { PaymentsModule } from './payments/payments.module';
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
     PrismaModule, RedisModule,
     AuthModule, ProfilesModule, HoroscopeModule, InterestsModule, PhotosModule, 
-    PaymentsModule,
+    PaymentsModule, UsersModule, AdminModule,
+    ReportsModule, // <-- NEW
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
