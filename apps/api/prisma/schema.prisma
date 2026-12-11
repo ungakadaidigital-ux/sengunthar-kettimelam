@@ -7,10 +7,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ============================================================
-// ENUMS
-// ============================================================
-
 enum UserRole {
   MEMBER
   MODERATOR
@@ -50,6 +46,7 @@ enum VerificationStatus {
   IN_REVIEW
   APPROVED
   REJECTED
+  VERIFIED
 }
 
 enum InterestStatus {
@@ -88,13 +85,6 @@ enum SubscriptionStatus {
   PENDING
 }
 
-enum ConsentType {
-  TERMS_OF_SERVICE
-  PRIVACY_POLICY
-  DATA_PROCESSING
-  MARKETING
-}
-
 enum ReportReason {
   FAKE_PROFILE
   HARASSMENT
@@ -110,10 +100,6 @@ enum ReportStatus {
   RESOLVED
   DISMISSED
 }
-
-// ============================================================
-// MODELS
-// ============================================================
 
 model User {
   id            String     @id @default(uuid()) @db.Uuid
@@ -134,10 +120,8 @@ model User {
   subscriptions     Subscription[]
   payments          Payment[]
   
-  // Reports relations
   reportsFiled      Report[]           @relation("ReportedBy")
-  reportsReceived   Report[]           @relation("ReportedUser") // <-- இது புதிதாகச் சேர்க்கப்பட்டுள்ளது
-  reportsResolved   Report[]           @relation("ResolvedBy")
+  reportsReceived   Report[]           @relation("ReportedUser")
   
   auditLogs         AuditLog[]
   sentMessages      Message[]          @relation("SentMessages")
@@ -151,35 +135,37 @@ model User {
 }
 
 model MatrimonyProfile {
-  id              String        @id @default(uuid()) @db.Uuid
-  userId          String        @unique @map("user_id") @db.Uuid
-  fullName        String        @map("full_name")
-  gender          Gender
-  dateOfBirth     DateTime      @map("date_of_birth") @db.Date
-  maritalStatus   MaritalStatus @default(NEVER_MARRIED) @map("marital_status")
-  heightCm        Int?          @map("height_cm")
-  weightKg        Int?          @map("weight_kg")
-  complexion      String?
-  bodyType        String?       @map("body_type")
-  physicalStatus  String?       @map("physical_status")
-  motherTongue    String        @default("Tamil") @map("mother_tongue")
-  subCaste        String?       @map("sub_caste")
-  kootam          String?
-  education       String?
-  occupation      String?
-  employedIn      String?       @map("employed_in")
-  annualIncome    Int?          @map("annual_income")
-  country         String        @default("India")
-  state           String?
-  city            String?
-  pincode         String?
-  aboutMe         String?       @map("about_me") @db.Text
-  diet            String?
-  smoking         String?
-  drinking        String?
-  isVisible       Boolean       @default(true) @map("is_visible")
-  createdAt       DateTime      @default(now()) @map("created_at")
-  updatedAt       DateTime      @updatedAt @map("updated_at")
+  id               String        @id @default(uuid()) @db.Uuid
+  userId           String        @unique @map("user_id") @db.Uuid
+  fullName         String        @map("full_name")
+  gender           Gender
+  dob              DateTime      @map("dob") @db.Date
+  maritalStatus    MaritalStatus @default(NEVER_MARRIED) @map("marital_status")
+  heightCm         Int?          @map("height_cm")
+  weightKg         Int?          @map("weight_kg")
+  complexion       String?
+  bodyType         String?       @map("body_type")
+  physicalStatus   String?       @map("physical_status")
+  motherTongue     String        @default("Tamil") @map("mother_tongue")
+  subCaste         String?       @map("sub_caste")
+  kootam           String?
+  highestEducation String?       @map("highest_education")
+  occupation       String?
+  companyName      String?       @map("company_name")
+  employedIn       String?       @map("employed_in")
+  workLocation     String?       @map("work_location")
+  annualIncome     Int?          @map("annual_income")
+  country          String        @default("India")
+  state            String?
+  city             String?
+  pincode          String?
+  aboutMe          String?       @map("about_me") @db.Text
+  diet             String?
+  smoking          String?
+  drinking         String?
+  isVisible        Boolean       @default(true) @map("is_visible")
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
 
   user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   familyDetails     FamilyDetails?
@@ -187,6 +173,9 @@ model MatrimonyProfile {
   partnerPreference PartnerPreference?
   photos            Photo[]
   verification      ProfileVerification?
+  
+  savedBy           SavedProfile[]
+  viewedBy          RecentlyViewed[]
 
   @@index([gender, maritalStatus])
   @@index([city, state])
@@ -257,7 +246,7 @@ model Photo {
   id        String             @id @default(uuid()) @db.Uuid
   profileId String             @map("profile_id") @db.Uuid
   url       String
-  publicId  String             @map("public_id")
+  publicId  String?            @map("public_id")
   privacy   PhotoPrivacy       @default(PROTECTED)
   isPrimary Boolean            @default(false) @map("is_primary")
   sortOrder Int                @default(0) @map("sort_order")
@@ -274,10 +263,13 @@ model ProfileVerification {
   id          String             @id @default(uuid()) @db.Uuid
   profileId   String             @unique @map("profile_id") @db.Uuid
   status      VerificationStatus @default(PENDING)
-  reviewedBy  String?            @map("reviewed_by") @db.Uuid
+  idType      String?            @map("id_type")
+  idNumber    String?            @map("id_number")
+  documentUrl String?            @map("document_url")
+  verifiedBy  String?            @map("verified_by") @db.Uuid
   notes       String?            @db.Text
-  submittedAt DateTime           @default(now()) @map("submitted_at")
-  reviewedAt  DateTime?          @map("reviewed_at")
+  createdAt   DateTime           @default(now()) @map("created_at")
+  verifiedAt  DateTime?          @map("verified_at")
 
   profile MatrimonyProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
@@ -304,7 +296,8 @@ model Interest {
 model Plan {
   id        String       @id @default(uuid()) @db.Uuid
   name      String       @unique
-  price     Int
+  price     Decimal      @db.Decimal(10, 2)
+  currency  String       @default("INR")
   interval  PlanInterval @default(MONTHLY)
   features  Json
   isActive  Boolean      @default(true) @map("is_active")
@@ -317,14 +310,15 @@ model Plan {
 }
 
 model Subscription {
-  id        String             @id @default(uuid()) @db.Uuid
-  userId    String             @map("user_id") @db.Uuid
-  planId    String             @map("plan_id") @db.Uuid
-  status    SubscriptionStatus @default(PENDING)
-  startsAt  DateTime?          @map("starts_at")
-  expiresAt DateTime?          @map("expires_at")
-  createdAt DateTime           @default(now()) @map("created_at")
-  updatedAt DateTime           @updatedAt @map("updated_at")
+  id               String             @id @default(uuid()) @db.Uuid
+  userId           String             @map("user_id") @db.Uuid
+  planId           String             @map("plan_id") @db.Uuid
+  status           SubscriptionStatus @default(PENDING)
+  startsAt         DateTime?          @map("starts_at")
+  currentPeriodEnd DateTime?          @map("current_period_end")
+  cancelledAt      DateTime?          @map("cancelled_at")
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
 
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   plan     Plan      @relation(fields: [planId], references: [id])
@@ -337,6 +331,7 @@ model Subscription {
 model Payment {
   id                String        @id @default(uuid()) @db.Uuid
   userId            String        @map("user_id") @db.Uuid
+  planId            String?       @map("plan_id") @db.Uuid
   subscriptionId    String?       @map("subscription_id") @db.Uuid
   amount            Int
   currency          String        @default("INR")
@@ -356,21 +351,20 @@ model Payment {
 }
 
 model Report {
-  id           String       @id @default(uuid()) @db.Uuid
-  reportedById String       @map("reported_by_id") @db.Uuid
-  reportedId   String       @map("reported_id") @db.Uuid
-  reason       ReportReason
-  description  String?      @db.Text
-  status       ReportStatus @default(OPEN)
-  resolvedById String?      @map("resolved_by_id") @db.Uuid
-  resolvedAt   DateTime?    @map("resolved_at")
-  createdAt    DateTime     @default(now()) @map("created_at")
+  id             String       @id @default(uuid()) @db.Uuid
+  reporterUserId String       @map("reporter_user_id") @db.Uuid
+  reportedUserId String       @map("reported_user_id") @db.Uuid
+  reason         ReportReason
+  description    String?      @db.Text
+  status         ReportStatus @default(OPEN)
+  resolvedBy     String?      @map("resolved_by")
+  resolvedAt     DateTime?    @map("resolved_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
 
-  reportedBy User  @relation("ReportedBy", fields: [reportedById], references: [id], onDelete: Cascade)
-  reported   User  @relation("ReportedUser", fields: [reportedId], references: [id], onDelete: Cascade) // <-- பெயர் சேர்க்கப்பட்டது
-  resolvedBy User? @relation("ResolvedBy", fields: [resolvedById], references: [id])
+  reporter User @relation("ReportedBy", fields: [reporterUserId], references: [id], onDelete: Cascade)
+  reported User @relation("ReportedUser", fields: [reportedUserId], references: [id], onDelete: Cascade)
 
-  @@index([reportedId, status])
+  @@index([reportedUserId, status])
   @@map("reports")
 }
 
@@ -395,6 +389,7 @@ model Message {
   content    String    @db.Text
   readAt     DateTime? @map("read_at")
   createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
 
   sender   User @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
   receiver User @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
@@ -410,7 +405,8 @@ model SavedProfile {
   profileId String   @map("profile_id") @db.Uuid
   createdAt DateTime @default(now()) @map("created_at")
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user    User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profile MatrimonyProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
   @@unique([userId, profileId])
   @@map("saved_profiles")
@@ -422,7 +418,8 @@ model RecentlyViewed {
   profileId String   @map("profile_id") @db.Uuid
   viewedAt  DateTime @default(now()) @map("viewed_at")
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user    User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profile MatrimonyProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
   @@unique([userId, profileId])
   @@index([userId, viewedAt])
@@ -430,18 +427,18 @@ model RecentlyViewed {
 }
 
 model ConsentRecord {
-  id         String      @id @default(uuid()) @db.Uuid
-  userId     String      @map("user_id") @db.Uuid
-  type       ConsentType
-  version    String
-  accepted   Boolean     @default(true)
-  acceptedAt DateTime    @default(now()) @map("accepted_at")
-  ipAddress  String?     @map("ip_address")
-  userAgent  String?     @map("user_agent")
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  consentType   String   @map("consent_type")
+  policyVersion String   @map("policy_version")
+  granted       Boolean  @default(true)
+  grantedAt     DateTime @default(now()) @map("granted_at")
+  ipAddress     String?  @map("ip_address")
+  userAgent     String?  @map("user_agent")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId, type])
+  @@index([userId, consentType])
   @@map("consent_records")
 }
 
