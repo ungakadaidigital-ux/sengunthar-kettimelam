@@ -2,6 +2,7 @@ import '@kettimelam/ui/styles.css';
 import type { Metadata } from 'next';
 import { Noto_Sans_Tamil, Inter } from 'next/font/google';
 import Link from 'next/link';
+import { MobileHeader } from '@/components/MobileHeader';
 
 const tamilFont = Noto_Sans_Tamil({ 
   subsets: ['tamil'], 
@@ -22,19 +23,18 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ta" className={`${tamilFont.variable} ${interFont.variable}`}>
-      <body>
+      <body style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#FAF7F5' }}>
         <Header />
-        <main style={{ minHeight: '80vh' }}>{children}</main>
-        <footer style={{ background: '#1F1410', color: 'white', padding: '40px 24px', textAlign: 'center' }}>
+        <main style={{ minHeight: '80vh', flex: 1 }}>
+          {children}
+        </main>
+        <footer style={{ background: '#1F1410', color: 'white', padding: '40px 24px', textAlign: 'center', marginTop: 'auto' }}>
           <p style={{ margin: 0, fontSize: '14px' }}>© {new Date().getFullYear()} Sengunthar Kettimelam. All rights reserved.</p>
         </footer>
       </body>
     </html>
   );
 }
-
-// Client Component for Mobile Menu
-import { MobileHeader } from '@/components/MobileHeader';
 
 function Header() {
   return (
@@ -53,6 +53,7 @@ function Header() {
         <nav className="desktop-nav">
           <Link href="/matches" className="nav-link">Find Matches</Link>
           <Link href="/interests" className="nav-link">Interests</Link>
+          <Link href="/chat" className="nav-link">Messages</Link>
           <Link href="/horoscope" className="nav-link">Porutham</Link>
           <Link href="/photos" className="nav-link">Photos</Link>
           <Link href="/billing" className="nav-btn-gold">Go Premium</Link>
