@@ -16,7 +16,8 @@ import { AdminModule } from './admin/admin.module';
 import { ReportsModule } from './reports/reports.module';
 import { ChatModule } from './chat/chat.module';
 import { VerificationModule } from './verification/verification.module';
-import { ActivityModule } from './activity/activity.module'; // <-- NEW
+import { ActivityModule } from './activity/activity.module';
+import { NotificationsModule } from './notifications/notifications.module'; // <-- NEW
 
 @Module({
   imports: [
@@ -25,8 +26,8 @@ import { ActivityModule } from './activity/activity.module'; // <-- NEW
     PrismaModule, RedisModule,
     AuthModule, ProfilesModule, HoroscopeModule, InterestsModule, PhotosModule, 
     PaymentsModule, UsersModule, AdminModule, ReportsModule, ChatModule,
-    VerificationModule,
-    ActivityModule, // <-- NEW
+    VerificationModule, ActivityModule,
+    NotificationsModule, // <-- NEW
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
