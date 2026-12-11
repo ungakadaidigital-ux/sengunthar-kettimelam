@@ -1,12 +1,19 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ConfigService } from '@nestjs/config';
+import Razorpay from 'razorpay';
+import * as crypto from 'crypto';
 
-// குறிப்பு: உண்மையான ரேஸர்பே SDK-ஐ இங்கே இணைக்க வேண்டும்.
-// தற்போது Dummy Mock செய்யப்பட்டுள்ளது.
 @Injectable()
 export class PaymentsService {
-  constructor(private prisma: PrismaService, private config: ConfigService) {}
+  private razorpay: Razorpay;
+
+  constructor(private prisma: PrismaService, private config: ConfigService) {
+    this.razorpay = new Razorpay({
+      key_id: this.config.get<string>('RAZORPAY_KEY_ID') || 'rzp_test_dummy',
+      key_secret: this.config.get<string>('RAZORPAY_KEY_SECRET') || 'dummy_secret',
+    });
+  }
 
   async createOrder(userId: string, planId: string) {
     const plan = await this.prisma.plan.findUnique({ where: { id: planId } });
@@ -14,46 +21,64 @@ export class PaymentsService {
       throw new BadRequestException('Invalid paid plan');
     }
 
-    // 1. Create a Razorpay Order (Mock)
-    const mockOrderId = `order_${Date.now()}`;
+    // Amount in paise (1 INR = 100 paise)
+    const amountInPaise = Math.round(Number(plan.price) * 100);
 
-    // 2. Save Payment record
-    const payment = await this.prisma.payment.create({
+    const order = await this.razorpay.orders.create({
+      amount: amountInPaise,
+      currency: plan.currency,
+      receipt: `rcpt_${userId.substring(0, 8)}_${Date.now()}`,
+    });
+
+    await this.prisma.payment.create({
       data: {
         userId,
         planId: plan.id,
-        razorpayOrderId: mockOrderId,
+        razorpayOrderId: order.id,
         amount: plan.price,
         status: 'CREATED',
       },
     });
 
     return {
-      orderId: mockOrderId,
-      amount: plan.price,
-      currency: plan.currency,
-      keyId: 'rzp_test_mockkey',
+      orderId: order.id,
+      amount: order.amount,
+      currency: order.currency,
+      keyId: this.config.get<string>('RAZORPAY_KEY_ID') || 'rzp_test_dummy',
     };
   }
 
-  async verifyPayment(userId: string, paymentId: string, orderId: string) {
+  async verifyPayment(userId: string, paymentId: string, orderId: string, signature: string) {
+    const secret = this.config.get<string>('RAZORPAY_KEY_SECRET') || 'dummy_secret';
+    
+    // 1. Verify Signature
+    const body = orderId + '|' + paymentId;
+    const expectedSignature = crypto.createHmac('sha256', secret).update(body).digest('hex');
+    
+    if (expectedSignature !== signature) {
+      throw new BadRequestException('Invalid payment signature');
+    }
+
     const payment = await this.prisma.payment.findFirst({
       where: { userId, razorpayOrderId: orderId },
     });
-    if (!payment) throw new BadRequestException('Payment not found');
+    if (!payment) throw new NotFoundException('Payment not found');
 
-    // 1. Verify Signature with Razorpay API (Mock verification here)
-    
-    // 2. Update Payment to CAPTURED
-    await this.prisma.$transaction(async (tx) => {
+    // 2. Activate Subscription
+    return this.prisma.$transaction(async (tx) => {
       await tx.payment.update({
         where: { id: payment.id },
         data: { status: 'CAPTURED', razorpayPaymentId: paymentId },
       });
 
-      // 3. Create Subscription (1 Month)
+      // Cancel any existing active subscription
+      await tx.subscription.updateMany({
+        where: { userId, status: 'ACTIVE' },
+        data: { status: 'CANCELLED', cancelledAt: new Date() },
+      });
+
       const periodEnd = new Date();
-      periodEnd.setMonth(periodEnd.getMonth() + 1);
+      periodEnd.setMonth(periodEnd.getMonth() + 1); // 1 Month validity
 
       await tx.subscription.create({
         data: {
@@ -63,8 +88,8 @@ export class PaymentsService {
           currentPeriodEnd: periodEnd,
         },
       });
-    });
 
-    return { success: true, message: 'Premium Activated' };
+      return { success: true, message: 'Premium Activated' };
+    });
   }
 }
