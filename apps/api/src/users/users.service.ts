@@ -5,7 +5,6 @@ import { PrismaService } from '../prisma/prisma.service';
 export class UsersService {
   constructor(private prisma: PrismaService) {}
 
-  // DPDP Right to Erasure (Account Deletion)
   async deleteAccount(userId: string) {
     return this.prisma.$transaction(async (tx) => {
       // 1. Soft delete user
@@ -14,7 +13,7 @@ export class UsersService {
         data: { status: 'DELETED', deletedAt: new Date() },
       });
 
-      // 2. Scrub PII from Profile (Photos, Names, etc.)
+      // 2. Scrub PII from Profile
       const profile = await tx.matrimonyProfile.findUnique({ where: { userId } });
       if (profile) {
         await tx.matrimonyProfile.update({
@@ -26,7 +25,6 @@ export class UsersService {
             companyName: null,
           },
         });
-
         // 3. Delete Photos
         await tx.photo.deleteMany({ where: { profileId: profile.id } });
       }
