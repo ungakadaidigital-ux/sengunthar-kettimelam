@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateProfileDto, SearchProfileDto } from './dto';
+import { CreateProfileDto, SearchProfileDto, UpdatePreferenceDto } from './dto';
 import { Prisma } from '@prisma/client';
 
 @Injectable()
@@ -10,7 +10,7 @@ export class ProfilesService {
   async getMyProfile(userId: string) {
     const profile = await this.prisma.matrimonyProfile.findUnique({
       where: { userId },
-      include: { familyDetails: true, horoscopeDetails: true, photos: true },
+      include: { familyDetails: true, horoscopeDetails: true, photos: true, partnerPreference: true },
     });
     if (!profile) throw new NotFoundException('Profile not found');
     return profile;
@@ -104,21 +104,35 @@ export class ProfilesService {
     return { ...profile, photos: visiblePhotos, user: contactDetails };
   }
 
-  // புதிதாகச் சேர்க்கப்பட்ட Public API (SEO-க்காக மட்டும்)
   async getPublicProfileById(profileId: string) {
     const profile = await this.prisma.matrimonyProfile.findUnique({
       where: { id: profileId },
-      select: {
-        fullName: true,
-        gender: true,
-        city: true,
-        occupation: true,
-        highestEducation: true,
-        maritalStatus: true,
-        // Photos-ம் இல்லை, Contact-ம் இல்லை (பாதுகாப்பு)
-      }
+      select: { fullName: true, gender: true, city: true, occupation: true, highestEducation: true, maritalStatus: true }
     });
     if (!profile) throw new NotFoundException('Profile not found');
     return profile;
+  }
+
+  async getPreferences(userId: string) {
+    const profile = await this.prisma.matrimonyProfile.findUnique({ where: { userId } });
+    if (!profile) throw new NotFoundException('Profile not found');
+    
+    let pref = await this.prisma.partnerPreference.findUnique({ where: { profileId: profile.id } });
+    if (!pref) {
+      // Create default if not exists
+      pref = await this.prisma.partnerPreference.create({ data: { profileId: profile.id } });
+    }
+    return pref;
+  }
+
+  async updatePreferences(userId: string, dto: UpdatePreferenceDto) {
+    const profile = await this.prisma.matrimonyProfile.findUnique({ where: { userId } });
+    if (!profile) throw new NotFoundException('Profile not found');
+
+    return this.prisma.partnerPreference.upsert({
+      where: { profileId: profile.id },
+      update: dto,
+      create: { profileId: profile.id, ...dto },
+    });
   }
 }
