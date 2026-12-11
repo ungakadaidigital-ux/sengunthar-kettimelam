@@ -1,36 +1,49 @@
 'use client';
+
 import { useState } from 'react';
-import { Card, CardBody, Button } from '@kettimelam/ui';
+import Script from 'next/script';
 import { api } from '@/lib/api';
+
+const PREMIUM_PLAN_ID = '00000000-0000-0000-0000-000000000002'; // Seed Plan ID
 
 export default function BillingPage() {
   const [isLoading, setIsLoading] = useState(false);
+  const [scriptLoaded, setScriptLoaded] = useState(false);
 
   async function handleUpgrade() {
+    if (!scriptLoaded || typeof window === 'undefined' || !(window as any).Razorpay) {
+      alert('Payment gateway is loading. Please wait or refresh.');
+      return;
+    }
+
     setIsLoading(true);
     try {
-      // 1. Create Order on Backend
-      const order = await api.post<any>('/payments/create-order', { planId: '00000000-0000-0000-0000-000000000002' });
+      const order = await api.post<any>('/payments/create-order', { planId: PREMIUM_PLAN_ID });
       
-      // 2. Open Razorpay Checkout
       const options = {
         key: order.keyId,
-        amount: order.amount * 100, // in paise
+        amount: order.amount,
         currency: order.currency,
         name: 'Sengunthar Kettimelam',
         description: 'Premium Membership',
         order_id: order.orderId,
         handler: async function (response: any) {
-          // 3. Verify Payment
-          await api.post('/payments/verify', {
-            paymentId: response.razorpay_payment_id,
-            orderId: order.orderId,
-          });
-          alert('Premium Activated Successfully!');
+          try {
+            await api.post('/payments/verify', {
+              paymentId: response.razorpay_payment_id,
+              orderId: order.orderId,
+              signature: response.razorpay_signature,
+            });
+            alert('Premium Activated Successfully!');
+            window.location.href = '/matches';
+          } catch (err: any) {
+            alert(err.message || 'Verification failed');
+          }
         },
+        theme: { color: '#7B1E3A' },
       };
-      // @ts-ignore
-      const rzp = new window.Razorpay(options);
+      
+      const rzp = new (window as any).Razorpay(options);
       rzp.open();
     } catch (err: any) {
       alert(err.message);
@@ -40,21 +53,40 @@ export default function BillingPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto py-8">
-      <h1 className="text-2xl font-bold mb-6 text-center">Upgrade to Premium</h1>
-      <Card className="border-2 border-primary">
-        <CardBody className="text-center">
-          <h2 className="text-3xl font-bold text-primary mb-2">₹2,999 / month</h2>
-          <ul className="text-left mt-6 mb-8 space-y-2">
-            <li>✓ View Contact Numbers</li>
-            <li>✓ Direct Chat (Coming Soon)</li>
-            <li>✓ Highlighted Profile</li>
+    <div style={{ maxWidth: '600px', margin: '40px auto', padding: '0 24px' }}>
+      <Script 
+        src="https://checkout.razorpay.com/v1/checkout.js" 
+        onLoad={() => setScriptLoaded(true)} 
+      />
+
+      <h1 className="page-title">Upgrade to Premium</h1>
+      
+      <div className="sg-card" style={{ border: '2px solid var(--primary)' }}>
+        <div className="sg-card-body" style={{ padding: '40px', textAlign: 'center' }}>
+          <h2 style={{ fontSize: '28px', color: 'var(--primary)', margin: '0 0 8px 0' }}>Premium Plan</h2>
+          <p style={{ color: 'var(--text-muted)', marginBottom: '24px' }}>Unlock all features and contact details</p>
+          
+          <div style={{ fontSize: '48px', fontWeight: 'bold', color: 'var(--text)', marginBottom: '24px' }}>
+            ₹2,999 <span style={{ fontSize: '18px', color: 'var(--text-muted)', fontWeight: 'normal' }}>/ month</span>
+          </div>
+
+          <ul style={{ textAlign: 'left', margin: '0 auto 32px auto', maxWidth: '300px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <li style={{ display: 'flex', gap: '8px' }}>✅ View Contact Numbers</li>
+            <li style={{ display: 'flex', gap: '8px' }}>✅ Unlimited Interests</li>
+            <li style={{ display: 'flex', gap: '8px' }}>✅ Highlighted Profile</li>
+            <li style={{ display: 'flex', gap: '8px' }}>✅ Priority Support</li>
           </ul>
-          <Button className="w-full" onClick={handleUpgrade} disabled={isLoading}>
+
+          <button 
+            className="sg-btn sg-btn--primary" 
+            style={{ width: '100%', padding: '16px', fontSize: '18px' }} 
+            onClick={handleUpgrade}
+            disabled={isLoading}
+          >
             {isLoading ? 'Processing...' : 'Pay with Razorpay'}
-          </Button>
-        </CardBody>
-      </Card>
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
