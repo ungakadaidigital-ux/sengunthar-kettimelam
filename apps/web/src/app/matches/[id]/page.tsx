@@ -11,6 +11,11 @@ export default function ProfileDetailsPage() {
   const [profile, setProfile] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Report States
+  const [showReport, setShowReport] = useState(false);
+  const [reportReason, setReportReason] = useState('FAKE_PROFILE');
+  const [reportDesc, setReportDesc] = useState('');
+
   useEffect(() => {
     if (!id) return;
     api.get(`/profiles/${id}`)
@@ -25,9 +30,18 @@ export default function ProfileDetailsPage() {
     } catch (err: any) { alert(err.message); }
   }
 
-  function shareOnWhatsApp() {
-    const text = `வணக்கம், Sengunthar Kettimelam-ல் இந்த வரனைப் பாருங்கள்: ${profile.fullName}, ${profile.occupation}. மேலும் விவரங்களுக்கு: ${window.location.href}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+  async function handleReport() {
+    try {
+      await api.post('/reports', {
+        reportedUserId: profile.userId,
+        reason: reportReason,
+        description: reportDesc
+      });
+      alert('Report submitted successfully. Our team will review it.');
+      setShowReport(false);
+    } catch (err: any) {
+      alert(err.message);
+    }
   }
 
   if (isLoading) return <p style={{ textAlign: 'center', marginTop: '50px' }}>Loading...</p>;
@@ -38,10 +52,36 @@ export default function ProfileDetailsPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
         <Link href="/matches" style={{ color: 'var(--primary)', fontWeight: 'bold' }}>← Back</Link>
         <div style={{ display: 'flex', gap: '12px' }}>
-          <button onClick={shareOnWhatsApp} style={{ background: '#25D366', color: 'white', border: 'none', padding: '8px 16px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}>Share WhatsApp</button>
+          <button onClick={() => setShowReport(true)} style={{ background: 'transparent', color: 'var(--danger)', border: '1px solid var(--danger)', padding: '8px 16px', borderRadius: '6px', cursor: 'pointer' }}>
+            🚩 Report
+          </button>
           <button onClick={sendInterest} className="sg-btn sg-btn--primary">Send Interest</button>
         </div>
       </div>
+
+      {showReport && (
+        <div style={{ background: '#FEF2F2', padding: '24px', borderRadius: '12px', border: '1px solid #FCA5A5', marginBottom: '24px' }}>
+          <h3 style={{ marginTop: 0, color: '#B91C1C' }}>Report this Profile</h3>
+          <div className="sg-form-group">
+            <label className="sg-label">Reason</label>
+            <select className="sg-input" value={reportReason} onChange={e => setReportReason(e.target.value)}>
+              <option value="FAKE_PROFILE">Fake Profile</option>
+              <option value="HARASSMENT">Harassment</option>
+              <option value="ABUSE">Abuse</option>
+              <option value="SCAM">Scam / Asking Money</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+          <div className="sg-form-group">
+            <label className="sg-label">Description (Optional)</label>
+            <input className="sg-input" value={reportDesc} onChange={e => setReportDesc(e.target.value)} placeholder="Provide more details..." />
+          </div>
+          <div style={{ display: 'flex', gap: '12px', marginTop: '16px' }}>
+            <button onClick={handleReport} style={{ background: 'var(--danger)', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '6px', cursor: 'pointer' }}>Submit Report</button>
+            <button onClick={() => setShowReport(false)} style={{ background: 'transparent', border: '1px solid #ccc', padding: '10px 20px', borderRadius: '6px', cursor: 'pointer' }}>Cancel</button>
+          </div>
+        </div>
+      )}
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '32px' }}>
         <div>
@@ -49,10 +89,8 @@ export default function ProfileDetailsPage() {
             {profile.photos?.[0] ? <img src={profile.photos[0].url} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'No Photo'}
           </div>
         </div>
-
         <div>
           <h1 style={{ color: 'var(--primary)', fontSize: '32px', margin: '0 0 24px 0' }}>{profile.fullName}</h1>
-          
           <div className="sg-card" style={{ padding: '24px', marginBottom: '24px' }}>
             <h2 style={{ fontSize: '18px', color: 'var(--primary)' }}>About</h2>
             <p>{profile.aboutMe || 'No description'}</p>
@@ -63,11 +101,8 @@ export default function ProfileDetailsPage() {
               <div><strong>Location:</strong> {profile.workLocation || 'N/A'}</div>
             </div>
           </div>
-
-          {/* Contact Details Box */}
           <div className="sg-card" style={{ padding: '24px' }}>
             <h2 style={{ fontSize: '18px', color: 'var(--primary)', marginBottom: '16px' }}>Contact Details</h2>
-            
             {profile.user?.phone ? (
               <div style={{ background: '#F0FDF4', padding: '16px', borderRadius: '8px', border: '1px solid #22C55E' }}>
                 <p style={{ margin: '0 0 8px 0' }}><strong>Phone:</strong> {profile.user.phone}</p>
@@ -75,16 +110,11 @@ export default function ProfileDetailsPage() {
               </div>
             ) : (
               <div style={{ background: '#FEF2F2', padding: '16px', borderRadius: '8px', border: '1px solid #EF4444', textAlign: 'center' }}>
-                <p style={{ margin: '0 0 16px 0', fontSize: '14px', color: '#B91C1C' }}>
-                  இந்த வரனின் தொடர்பு விவரங்களைப் பார்க்க Premium உறுப்பினராக மாறவும்.
-                </p>
-                <Link href="/billing" className="sg-btn sg-btn--secondary" style={{ display: 'inline-block', padding: '8px 24px' }}>
-                  Upgrade to Premium
-                </Link>
+                <p style={{ margin: '0 0 16px 0', fontSize: '14px', color: '#B91C1C' }}>இந்த வரனின் தொடர்பு விவரங்களைப் பார்க்க Premium உறுப்பினராக மாறவும்.</p>
+                <Link href="/billing" className="sg-btn sg-btn--secondary" style={{ display: 'inline-block', padding: '8px 24px' }}>Upgrade to Premium</Link>
               </div>
             )}
           </div>
-
         </div>
       </div>
     </div>
