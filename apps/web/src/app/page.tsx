@@ -64,11 +64,11 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Hero Image (Illustration) */}
+          {/* Hero Image (Local SVG) */}
           <div className="hero-image-container">
              <Image 
-               src="https://images.unsplash.com/photo-1583939001392-25cbab5a1a1c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
-               alt="Indian Wedding Couple" 
+               src="/hero-couple.svg" 
+               alt="Sengunthar Wedding Couple" 
                width={500} 
                height={500} 
                style={{ borderRadius: '24px', objectFit: 'cover', width: '100%', height: 'auto', boxShadow: '0 20px 40px rgba(123, 30, 58, 0.15)' }}
