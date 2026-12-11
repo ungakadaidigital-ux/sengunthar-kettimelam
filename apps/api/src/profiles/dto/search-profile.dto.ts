@@ -7,6 +7,8 @@ export class SearchProfileDto {
   @IsOptional() @Type(() => Number) @IsInt() @Min(18) @Max(70) ageMin?: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(18) @Max(70) ageMax?: number;
   @IsOptional() @IsString() location?: string;
+  @IsOptional() @IsString() education?: string;
+  @IsOptional() @IsString() occupation?: string;
   @IsOptional() @IsEnum(MaritalStatus) maritalStatus?: MaritalStatus;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) page?: number = 1;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) pageSize?: number = 10;
