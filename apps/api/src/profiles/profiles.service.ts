@@ -23,15 +23,10 @@ export class ProfilesService {
     return this.prisma.$transaction(async (tx) => {
       const profile = await tx.matrimonyProfile.create({
         data: {
-          userId,
-          fullName: dto.fullName,
-          gender: dto.gender,
-          dob: new Date(dto.dob),
-          heightCm: dto.heightCm,
-          maritalStatus: dto.maritalStatus,
-          highestEducation: dto.highestEducation,
-          occupation: dto.occupation,
-          aboutMe: dto.aboutMe,
+          userId, fullName: dto.fullName, gender: dto.gender,
+          dob: new Date(dto.dob), heightCm: dto.heightCm,
+          maritalStatus: dto.maritalStatus, highestEducation: dto.highestEducation,
+          occupation: dto.occupation, aboutMe: dto.aboutMe,
         },
       });
 
@@ -40,14 +35,12 @@ export class ProfilesService {
           data: { userId, consentType: 'PHOTO_SHARING', policyVersion: 'v1.0', granted: true, grantedAt: new Date() },
         });
       }
-
       return profile;
     });
   }
 
   async searchProfiles(userId: string, dto: SearchProfileDto) {
     const { gender, ageMin, ageMax, location, maritalStatus, page = 1, pageSize = 10 } = dto;
-
     const where: Prisma.MatrimonyProfileWhereInput = {
       userId: { not: userId },
       gender: gender ? gender : undefined,
@@ -59,19 +52,13 @@ export class ProfilesService {
       const today = new Date();
       const minDate = new Date(today.getFullYear() - (ageMax || 70), today.getMonth(), today.getDate());
       const maxDate = new Date(today.getFullYear() - (ageMin || 18), today.getMonth(), today.getDate());
-      
       where.dob = { gte: minDate, lte: maxDate };
     }
 
     const [items, total] = await Promise.all([
       this.prisma.matrimonyProfile.findMany({
-        where,
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-        orderBy: { createdAt: 'desc' },
-        include: {
-          photos: { where: { isPrimary: true }, select: { url: true, privacy: true } },
-        },
+        where, skip: (page - 1) * pageSize, take: pageSize, orderBy: { createdAt: 'desc' },
+        include: { photos: { where: { isPrimary: true }, select: { url: true, privacy: true } } },
       }),
       this.prisma.matrimonyProfile.count({ where }),
     ]);
@@ -79,21 +66,17 @@ export class ProfilesService {
     return { items, total, page, pageSize, hasNextPage: page * pageSize < total };
   }
 
-  // புதிதாகச் சேர்க்கப்பட்ட மெத்தட் (வரன் விவரப் பக்கம்)
   async getProfileById(profileId: string, viewerId: string) {
     const profile = await this.prisma.matrimonyProfile.findUnique({
       where: { id: profileId },
       include: {
-        familyDetails: true,
-        horoscopeDetails: true,
-        photos: true,
-        user: { select: { email: true, phone: true } } // Owner details
+        familyDetails: true, horoscopeDetails: true, photos: true,
+        user: { select: { email: true, phone: true } }
       }
     });
 
     if (!profile) throw new NotFoundException('Profile not found');
 
-    // புகைப்பட Privacy சரிபார்ப்பு
     const isOwner = profile.userId === viewerId;
     const acceptedInterest = await this.prisma.interest.findFirst({
       where: {
@@ -111,13 +94,19 @@ export class ProfilesService {
       return false;
     });
 
-    // தொடர்பு விவரங்களை (Phone/Email) மறைக்கவும் (Interest Accept ஆகும் வரை)
-    const contactDetails = acceptedInterest || isOwner ? profile.user : null;
+    // Premium Check
+    const activeSub = await this.prisma.subscription.findFirst({
+      where: { userId: viewerId, status: 'ACTIVE', currentPeriodEnd: { gt: new Date() } }
+    });
+
+    // Contact Details: Show only if Owner OR Interest Accepted OR Premium User
+    const showContact = isOwner || !!acceptedInterest || !!activeSub;
+    const contactDetails = showContact ? profile.user : null;
 
     return {
       ...profile,
       photos: visiblePhotos,
-      user: contactDetails,
+      user: contactDetails, // null if not premium/accepted
     };
   }
 }
