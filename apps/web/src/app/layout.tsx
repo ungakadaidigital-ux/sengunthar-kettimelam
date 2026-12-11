@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Noto_Sans_Tamil, Inter } from 'next/font/google';
 import Link from 'next/link';
 import { MobileHeader } from '@/components/MobileHeader';
+import { NotificationBell } from '@/components/NotificationBell';
 
 const tamilFont = Noto_Sans_Tamil({ 
   subsets: ['tamil'], 
@@ -50,12 +51,16 @@ function Header() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="desktop-nav">
+        <nav className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
           <Link href="/matches" className="nav-link">Find Matches</Link>
           <Link href="/interests" className="nav-link">Interests</Link>
           <Link href="/chat" className="nav-link">Messages</Link>
           <Link href="/horoscope" className="nav-link">Porutham</Link>
           <Link href="/photos" className="nav-link">Photos</Link>
+          
+          {/* Notification Bell */}
+          <NotificationBell />
+
           <Link href="/billing" className="nav-btn-gold">Go Premium</Link>
         </nav>
 
