@@ -1,8 +1,11 @@
 'use client';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
+import Link from 'next/link';
 
 export default function MatchesPage() {
+  const router = useRouter();
   const [profiles, setProfiles] = useState<any[]>([]);
   const [search, setSearch] = useState({ location: '' });
   const [isLoading, setIsLoading] = useState(false);
@@ -19,20 +22,10 @@ export default function MatchesPage() {
     }
   }
 
-  async function sendInterest(receiverId: string) {
-    try {
-      await api.post('/interests', { receiverId });
-      alert('Interest sent successfully!');
-    } catch (err: any) {
-      alert(err.message);
-    }
-  }
-
   return (
     <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
       <h1 className="page-title">Find Your Match</h1>
       
-      {/* Search Filter */}
       <div className="sg-card" style={{ padding: '24px', marginBottom: '40px', display: 'flex', gap: '16px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
         <div className="sg-form-group" style={{ flex: '1 1 300px', marginBottom: 0 }}>
           <label className="sg-label">Location</label>
@@ -43,12 +36,15 @@ export default function MatchesPage() {
         </button>
       </div>
 
-      {/* Profile Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px' }}>
         {profiles.map(p => (
           <div key={p.id} className="sg-card">
             <div style={{ height: '220px', background: '#F0EBE8', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#C9B8AE' }}>
-              [ Profile Photo ]
+              {p.photos?.[0] ? (
+                <img src={p.photos[0].url} alt={p.fullName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              ) : (
+                '[ Profile Photo ]'
+              )}
             </div>
             <div className="sg-card-body">
               <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: 'var(--text)', margin: '0 0 8px 0' }}>{p.fullName}</h2>
@@ -59,9 +55,10 @@ export default function MatchesPage() {
                 <span style={{ background: '#F0EBE8', padding: '4px 10px', borderRadius: '20px', fontSize: '12px', color: 'var(--text-muted)' }}>{p.maritalStatus}</span>
               </div>
 
-              <button className="sg-btn sg-btn--primary" style={{ width: '100%' }} onClick={() => sendInterest(p.userId)}>
-                Send Interest
-              </button>
+              {/* View Profile Button */}
+              <Link href={`/matches/${p.id}`} className="sg-btn sg-btn--primary" style={{ width: '100%', display: 'block', textAlign: 'center', textDecoration: 'none' }}>
+                View Profile
+              </Link>
             </div>
           </div>
         ))}
