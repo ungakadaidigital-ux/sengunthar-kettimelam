@@ -47,6 +47,26 @@ export default function ProfilePage() {
             <span style={{ fontSize: '24px' }}>→</span>
           </div>
         </Link>
+
+        <Link href="/saved" style={{ textDecoration: 'none' }}>
+          <div className="sg-card" style={{ padding: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <h3 style={{ margin: '0 0 8px 0', color: 'var(--text)' }}>Saved Profiles</h3>
+              <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-muted)' }}>Profiles you have bookmarked for later.</p>
+            </div>
+            <span style={{ fontSize: '24px' }}>→</span>
+          </div>
+        </Link>
+
+        <Link href="/recent" style={{ textDecoration: 'none' }}>
+          <div className="sg-card" style={{ padding: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <h3 style={{ margin: '0 0 8px 0', color: 'var(--text)' }}>Recently Viewed</h3>
+              <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-muted)' }}>Profiles you have viewed recently.</p>
+            </div>
+            <span style={{ fontSize: '24px' }}>→</span>
+          </div>
+        </Link>
       </div>
     </div>
   );
