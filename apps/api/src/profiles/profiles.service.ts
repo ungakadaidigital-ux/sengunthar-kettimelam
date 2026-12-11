@@ -103,4 +103,22 @@ export class ProfilesService {
 
     return { ...profile, photos: visiblePhotos, user: contactDetails };
   }
+
+  // புதிதாகச் சேர்க்கப்பட்ட Public API (SEO-க்காக மட்டும்)
+  async getPublicProfileById(profileId: string) {
+    const profile = await this.prisma.matrimonyProfile.findUnique({
+      where: { id: profileId },
+      select: {
+        fullName: true,
+        gender: true,
+        city: true,
+        occupation: true,
+        highestEducation: true,
+        maritalStatus: true,
+        // Photos-ம் இல்லை, Contact-ம் இல்லை (பாதுகாப்பு)
+      }
+    });
+    if (!profile) throw new NotFoundException('Profile not found');
+    return profile;
+  }
 }
