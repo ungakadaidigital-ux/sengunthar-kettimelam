@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFF8F0;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FAF7F5;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#E8C85A;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#C9A227;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="maroonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#9B2C4E;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#7B1E3A;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="800" fill="url(#bgGrad)" />
+
+  <!-- Decorative Mandala / Sunburst -->
+  <g transform="translate(400, 350)" opacity="0.1">
+    <circle r="300" fill="none" stroke="#C9A227" stroke-width="2" />
+    <circle r="250" fill="none" stroke="#C9A227" stroke-width="4" stroke-dasharray="10 10" />
+    <circle r="200" fill="none" stroke="#C9A227" stroke-width="2" />
+    <path d="M0,-300 L20,-250 L-20,-250 Z" fill="#C9A227" />
+    <path d="M300,0 L250,20 L250,-20 Z" fill="#C9A227" />
+    <path d="M0,300 L20,250 L-20,250 Z" fill="#C9A227" />
+    <path d="M-300,0 L-250,20 L-250,-20 Z" fill="#C9A227" />
+  </g>
+
+  <!-- Groom (Right) -->
+  <g transform="translate(450, 400)">
+    <!-- Body -->
+    <path d="M-40,100 Q-50,-20 0,-40 Q50,-20 40,100 Z" fill="#FFFFFF" />
+    <!-- Sherwani overlay -->
+    <path d="M-35,100 Q-45,0 0,-30 Q45,0 35,100 Z" fill="url(#goldGrad)" />
+    <path d="M-10,-20 L10,-20 L15,100 L-15,100 Z" fill="#7B1E3A" />
+    <!-- Head -->
+    <circle cx="0" cy="-70" r="35" fill="#E0B093" />
+    <!-- Hair -->
+    <path d="M-35,-75 Q0,-120 35,-75 Q25,-80 0,-85 Q-25,-80 -35,-75 Z" fill="#1A1A1A" />
+    <!-- Eyes & Smile -->
+    <circle cx="-12" cy="-70" r="3" fill="#1A1A1A" />
+    <circle cx="12" cy="-70" r="3" fill="#1A1A1A" />
+    <path d="M-10,-55 Q0,-48 10,-55" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" />
+    <!-- Turban -->
+    <path d="M-40,-85 Q0,-130 40,-85 Q30,-75 0,-95 Q-30,-75 -40,-85 Z" fill="url(#maroonGrad)" />
+    <path d="M-15,-105 Q0,-130 15,-105" fill="none" stroke="#C9A227" stroke-width="3" />
+  </g>
+
+  <!-- Bride (Left) -->
+  <g transform="translate(350, 400)">
+    <!-- Body (Saree) -->
+    <path d="M-50,120 Q-40,-10 0,-30 Q40,-10 50,120 Z" fill="url(#maroonGrad)" />
+    <!-- Saree Pleats -->
+    <path d="M-20,120 Q-10,60 0,0" fill="none" stroke="#C9A227" stroke-width="2" />
+    <path d="M-10,120 Q0,60 10,0" fill="none" stroke="#C9A227" stroke-width="2" />
+    <path d="M0,120 Q10,60 20,0" fill="none" stroke="#C9A227" stroke-width="2" />
+    <path d="M10,120 Q20,60 30,0" fill="none" stroke="#C9A227" stroke-width="2" />
+    <!-- Dupatta (Pallu) -->
+    <path d="M0,-30 Q30,0 50,100 L-20,100 Q-30,0 0,-30 Z" fill="url(#goldGrad)" opacity="0.8" />
+    <!-- Head -->
+    <circle cx="0" cy="-70" r="32" fill="#E0B093" />
+    <!-- Hair -->
+    <path d="M-32,-70 Q0,-100 32,-70 Q20,-80 0,-90 Q-20,-80 -32,-70 Z" fill="#1A1A1A" />
+    <path d="M-32,-70 Q-40,-30 -30,20" fill="none" stroke="#1A1A1A" stroke-width="8" stroke-linecap="round" />
+    <path d="M32,-70 Q40,-30 30,20" fill="none" stroke="#1A1A1A" stroke-width="8" stroke-linecap="round" />
+    <!-- Eyes & Smile -->
+    <circle cx="-10" cy="-70" r="3" fill="#1A1A1A" />
+    <circle cx="10" cy="-70" r="3" fill="#1A1A1A" />
+    <path d="M-8,-55 Q0,-48 8,-55" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" />
+    <!-- Maang Tikka -->
+    <path d="M0,-85 L0,-75" stroke="#C9A227" stroke-width="2" />
+    <circle cx="0" cy="-75" r="3" fill="#C9A227" />
+    <!-- Earrings -->
+    <circle cx="-30" cy="-60" r="5" fill="#C9A227" />
+    <circle cx="30" cy="-60" r="5" fill="#C9A227" />
+    <!-- Nose Ring -->
+    <circle cx="15" cy="-62" r="4" fill="none" stroke="#C9A227" stroke-width="1.5" />
+  </g>
+
+  <!-- Garland (Varmala) connecting them -->
+  <path d="M350,330 Q400,350 450,330" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="2 4" opacity="0.8" />
+  <path d="M350,335 Q400,355 450,335" fill="none" stroke="#C9A227" stroke-width="2" stroke-dasharray="2 4" opacity="0.8" />
+
+  <!-- Floating Petals -->
+  <circle cx="200" cy="200" r="6" fill="#FF8FA3" opacity="0.6" />
+  <circle cx="600" cy="250" r="8" fill="#FF8FA3" opacity="0.5" />
+  <circle cx="150" cy="500" r="5" fill="#FF8FA3" opacity="0.7" />
+  <circle cx="650" cy="550" r="7" fill="#FF8FA3" opacity="0.4" />
+  
+  <!-- Bottom Decorative Arc -->
+  <path d="M-100,750 Q400,650 900,750" fill="none" stroke="url(#goldGrad)" stroke-width="3" opacity="0.3" />
+  <path d="M-50,780 Q400,700 850,780" fill="none" stroke="url(#goldGrad)" stroke-width="2" opacity="0.2" />
+</svg>
