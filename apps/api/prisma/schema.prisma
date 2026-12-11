@@ -133,8 +133,12 @@ model User {
   interestsReceived Interest[]         @relation("InterestReceiver")
   subscriptions     Subscription[]
   payments          Payment[]
+  
+  // Reports relations
   reportsFiled      Report[]           @relation("ReportedBy")
+  reportsReceived   Report[]           @relation("ReportedUser") // <-- இது புதிதாகச் சேர்க்கப்பட்டுள்ளது
   reportsResolved   Report[]           @relation("ResolvedBy")
+  
   auditLogs         AuditLog[]
   sentMessages      Message[]          @relation("SentMessages")
   receivedMessages  Message[]          @relation("ReceivedMessages")
@@ -363,7 +367,7 @@ model Report {
   createdAt    DateTime     @default(now()) @map("created_at")
 
   reportedBy User  @relation("ReportedBy", fields: [reportedById], references: [id], onDelete: Cascade)
-  reported   User  @relation(fields: [reportedId], references: [id], onDelete: Cascade)
+  reported   User  @relation("ReportedUser", fields: [reportedId], references: [id], onDelete: Cascade) # <-- பெயர் சேர்க்கப்பட்டது
   resolvedBy User? @relation("ResolvedBy", fields: [resolvedById], references: [id])
 
   @@index([reportedId, status])
