@@ -58,7 +58,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: 'pnpm'
+          # cache: 'pnpm'   # <-- LOCKFILE உருவாகும் வரை இதை OFF வைக்கவும்
 
       - name: Install Dependencies
         run: pnpm install
