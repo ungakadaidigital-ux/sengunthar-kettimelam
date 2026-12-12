@@ -35,7 +35,7 @@ export default function VerificationsPage() {
                 <p className="text-sm text-gray-500">ID: {p.idNumber}</p>
               </div>
               <div className="flex gap-2">
-                <Button size="sm" onClick={() => handleAction(p.id, 'VERIFIED')}>Approve</Button>
+                <Button onClick={() => handleAction(p.id, 'VERIFIED')}>Approve</Button>
                 <Button size="sm" variant="danger" onClick={() => handleAction(p.id, 'REJECTED')}>Reject</Button>
               </div>
             </CardBody>
