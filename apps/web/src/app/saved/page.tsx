@@ -9,7 +9,7 @@ export default function SavedProfilesPage() {
 
   useEffect(() => {
     api.get('/activity/saved')
-      .then(res => setSaved(res))
+      .then((res: any) => setSaved(res.data))
       .catch(() => {})
       .finally(() => setIsLoading(false));
   }, []);
