@@ -54,7 +54,7 @@ export class AdminService {
   async resolveReport(reportId: string, status: 'RESOLVED' | 'DISMISSED', adminId: string) {
     return this.prisma.report.update({
       where: { id: reportId },
-      data: { status, resolvedBy: adminId, resolvedAt: new Date() },
+      data: { status, resolverId: adminId, resolvedAt: new Date() },
     });
   }
 }
