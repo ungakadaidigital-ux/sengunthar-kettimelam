@@ -9,7 +9,7 @@ export default function RecentlyViewedPage() {
 
   useEffect(() => {
     api.get('/activity/recent')
-      .then(res: any) => setRecent(res.data))
+      .then((res: any) => setRecent(res.data))
       .catch(() => {})
       .finally(() => setIsLoading(false));
   }, []);
