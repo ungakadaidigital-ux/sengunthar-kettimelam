@@ -21,9 +21,10 @@ export class UploadService {
     return new Promise((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
         { folder: 'sengunthar_kettimelam' },
-        (error, result) => {
+        (error: any, result: any) => { // <-- இங்கே 'any' சேர்க்கப்பட்டுள்ளது
           if (error) return reject(error);
-          resolve(result!.secure_url);
+          if (!result) return reject(new Error('Upload failed'));
+          resolve(result.secure_url);
         }
       );
       uploadStream.end(file.buffer);
