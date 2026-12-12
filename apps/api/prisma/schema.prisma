@@ -122,6 +122,7 @@ model User {
   
   reportsFiled      Report[]           @relation("ReportedBy")
   reportsReceived   Report[]           @relation("ReportedUser")
+  resolvedReports   Report[]           @relation("ResolvedBy") // <-- இது சேர்க்கப்பட்டது
   
   auditLogs         AuditLog[]
   sentMessages      Message[]          @relation("SentMessages")
@@ -283,6 +284,7 @@ model Interest {
   status      InterestStatus @default(PENDING)
   message     String?        @db.Text
   createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at") // <-- இது சேர்க்கப்பட்டது
   respondedAt DateTime?      @map("responded_at")
 
   sender   User @relation("InterestSender", fields: [senderId], references: [id], onDelete: Cascade)
@@ -357,12 +359,13 @@ model Report {
   reason         ReportReason
   description    String?      @db.Text
   status         ReportStatus @default(OPEN)
-  resolvedBy     String?      @map("resolved_by")
+  resolverId     String?      @map("resolver_id") @db.Uuid // <-- பெயர் மாற்றப்பட்டது
   resolvedAt     DateTime?    @map("resolved_at")
   createdAt      DateTime     @default(now()) @map("created_at")
 
-  reporter User @relation("ReportedBy", fields: [reporterUserId], references: [id], onDelete: Cascade)
-  reported User @relation("ReportedUser", fields: [reportedUserId], references: [id], onDelete: Cascade)
+  reporter User  @relation("ReportedBy", fields: [reporterUserId], references: [id], onDelete: Cascade)
+  reported User  @relation("ReportedUser", fields: [reportedUserId], references: [id], onDelete: Cascade)
+  resolver User? @relation("ResolvedBy", fields: [resolverId], references: [id]) // <-- relation சேர்க்கப்பட்டது
 
   @@index([reportedUserId, status])
   @@map("reports")
