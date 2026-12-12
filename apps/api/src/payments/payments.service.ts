@@ -25,7 +25,7 @@ export class PaymentsService {
     });
 
     await this.prisma.payment.create({
-      data: { userId, planId: plan.id, razorpayOrderId: order.id, amount: plan.price, status: 'CREATED' },
+      data: { userId, planId: plan.id, razorpayOrderId: order.id, amount: amountInPaise, status: 'CREATED' },
     });
 
     return { orderId: order.id, amount: order.amount, currency: order.currency, keyId: this.config.get<string>('RAZORPAY_KEY_ID') };
