@@ -51,7 +51,7 @@ function Header() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+        <nav className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <Link href="/matches" className="nav-link">Find Matches</Link>
           <Link href="/interests" className="nav-link">Interests</Link>
           <Link href="/chat" className="nav-link">Messages</Link>
@@ -60,6 +60,12 @@ function Header() {
           
           {/* Notification Bell */}
           <NotificationBell />
+
+          {/* Login & Register Buttons (புதிதாக சேர்க்கப்பட்டது) */}
+          <Link href="/login" className="nav-link" style={{ fontWeight: '500' }}>Login</Link>
+          <Link href="/register" style={{ background: '#FFFFFF', color: '#7B1E3A', padding: '8px 16px', borderRadius: '4px', fontWeight: 'bold', textDecoration: 'none' }}>
+            பதிவு செய்ய
+          </Link>
 
           <Link href="/billing" className="nav-btn-gold">Go Premium</Link>
         </nav>
