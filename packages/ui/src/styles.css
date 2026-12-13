@@ -82,12 +82,34 @@ html, body {
 .sg-form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
 .sg-label { font-size: 14px; font-weight: 600; color: var(--text); }
 
+/* Default Desktop View: மொபைல் மெனுவை மறைக்க */
+.mobile-nav-container {
+  display: none;
+}
+
 /* Media Queries for Mobile */
 @media (max-width: 768px) {
-  .desktop-nav { display: none; }
-  .mobile-nav-container { display: block; }
-  .hero-section { flex-direction: column; padding: 30px 16px; text-align: center; }
-  .hero-content h1 { font-size: 28px !important; } /* Prevents huge text overflow */
-  .search-form { grid-template-columns: 1fr; padding: 16px; }
-  .search-form button { grid-column: span 1 !important; }
+  .desktop-nav { display: none !important; }
+  .mobile-nav-container { display: block !important; }
+  
+  .hero-section { 
+    flex-direction: column !important; 
+    padding: 30px 16px !important; 
+    text-align: center !important; 
+  }
+  
+  .hero-content h1 { 
+    font-size: 32px !important; /* மிகப் பெரிய எழுத்துக்கள் ஓவர்ஃப்ளோ ஆகாமல் தடுக்க */
+  }
+  
+  /* தேடல் பாக்ஸ் மொபைலில் ஒரு வரிசையில் (1 column) வர */
+  .search-form { 
+    grid-template-columns: 1fr !important; 
+    padding: 16px !important; 
+  }
+  
+  .search-form button { 
+    grid-column: span 1 !important; 
+  }
 }
+
