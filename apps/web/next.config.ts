@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'images.unsplash.com',
       },
+      {
+        protocol: 'https',
+        hostname: 'res.cloudinary.com', // <-- இது சேர்க்கப்பட்டுள்ளது
+      },
     ],
   },
 };
