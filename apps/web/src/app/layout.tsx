@@ -41,31 +41,40 @@ function Header() {
   return (
     <header style={{ background: '#7B1E3A', padding: '16px 24px', position: 'sticky', top: 0, zIndex: 50 }}>
       <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        
+        {/* புதிய லோகோ பொருத்தப்பட்டுள்ளது */}
         <Link href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: '40px', height: '40px', background: 'white', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ color: '#7B1E3A', fontWeight: 'bold' }}>SK</span>
-          </div>
+          <img src="/logo.png" alt="Logo" style={{ width: '50px', height: '50px', objectFit: 'contain' }} />
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 'bold', color: '#C9A227' }}>Sengunthar Kettimelam</h1>
           </div>
         </Link>
 
         {/* Desktop Nav - தமிழில் மாற்றப்பட்டுள்ளது */}
-        <nav className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <nav className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
           <Link href="/matches" className="nav-link" style={{ color: 'white', textDecoration: 'none' }}>வரன் தேட</Link>
           <Link href="/interests" className="nav-link" style={{ color: 'white', textDecoration: 'none' }}>விருப்பங்கள்</Link>
           <Link href="/chat" className="nav-link" style={{ color: 'white', textDecoration: 'none' }}>செய்திகள்</Link>
           <Link href="/horoscope" className="nav-link" style={{ color: 'white', textDecoration: 'none' }}>பொருத்தம்</Link>
-          <Link href="/photos" className="nav-link" style={{ color: 'white', textDecoration: 'none' }}>புகைப்படங்கள்</Link>
           
           <NotificationBell />
 
           <Link href="/login" className="nav-link" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>உள்நுழை</Link>
-          <Link href="/register" style={{ background: '#FFFFFF', color: '#7B1E3A', padding: '8px 16px', borderRadius: '4px', fontWeight: 'bold', textDecoration: 'none' }}>
+          
+          {/* வட்ட வடிவில் (Rounded) பதிவு செய்ய பட்டன் */}
+          <Link 
+            href="/register" 
+            style={{ 
+              background: '#FFFFFF', 
+              color: '#7B1E3A', 
+              padding: '10px 24px', 
+              borderRadius: '9999px', /* வட்ட வடிவம் */
+              fontWeight: 'bold', 
+              textDecoration: 'none' 
+            }}
+          >
             பதிவு செய்ய
           </Link>
-
-          <Link href="/billing" className="nav-btn-gold" style={{ background: '#C9A227', color: '#7B1E3A', padding: '8px 16px', borderRadius: '4px', fontWeight: 'bold', textDecoration: 'none' }}>பிரீமியம் பெற</Link>
         </nav>
 
         <MobileHeader />
