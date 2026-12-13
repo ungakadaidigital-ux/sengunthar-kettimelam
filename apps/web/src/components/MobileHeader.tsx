@@ -7,9 +7,8 @@ export function MobileHeader() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="mobile-nav-container" style={{ display: 'block', position: 'relative' }}> {/* மொபைலில் மட்டும் தெரிய */}
+    <div className="mobile-nav-container" style={{ display: 'block', position: 'relative' }}>
       
-      {/* ஹேம்பர்கர் ஐகான் */}
       <button 
         className="hamburger-btn" 
         onClick={() => setIsOpen(!isOpen)}
@@ -18,7 +17,6 @@ export function MobileHeader() {
         {isOpen ? '✕' : '☰'}
       </button>
 
-      {/* மெனு டிராப் டவுன் */}
       {isOpen && (
         <div 
           className="mobile-menu-dropdown" 
@@ -32,28 +30,28 @@ export function MobileHeader() {
             display: 'flex', 
             flexDirection: 'column', 
             gap: '16px', 
-            minWidth: '200px',
+            minWidth: '220px',
             boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
             border: '1px solid #C9A227',
             zIndex: 100
           }}
         >
-          <Link href="/matches" style={{ color: 'white', textDecoration: 'none' }} onClick={() => setIsOpen(false)}>Find Matches</Link>
-          <Link href="/interests" style={{ color: 'white', textDecoration: 'none' }} onClick={() => setIsOpen(false)}>Interests</Link>
-          <Link href="/chat" style={{ color: 'white', textDecoration: 'none' }} onClick={() => setIsOpen(false)}>Messages</Link>
-          <Link href="/horoscope" style={{ color: 'white', textDecoration: 'none' }} onClick={() => setIsOpen(false)}>Porutham</Link>
-          <Link href="/photos" style={{ color: 'white', textDecoration: 'none' }} onClick={() => setIsOpen(false)}>Photos</Link>
+          {/* முழுவதும் தமிழில் மாற்றப்பட்டுள்ளது */}
+          <Link href="/matches" style={{ color: 'white', textDecoration: 'none', fontWeight: '500' }} onClick={() => setIsOpen(false)}>வரன் தேட</Link>
+          <Link href="/interests" style={{ color: 'white', textDecoration: 'none', fontWeight: '500' }} onClick={() => setIsOpen(false)}>விருப்பங்கள்</Link>
+          <Link href="/chat" style={{ color: 'white', textDecoration: 'none', fontWeight: '500' }} onClick={() => setIsOpen(false)}>செய்திகள்</Link>
+          <Link href="/horoscope" style={{ color: 'white', textDecoration: 'none', fontWeight: '500' }} onClick={() => setIsOpen(false)}>பொருத்தம்</Link>
+          <Link href="/photos" style={{ color: 'white', textDecoration: 'none', fontWeight: '500' }} onClick={() => setIsOpen(false)}>புகைப்படங்கள்</Link>
           
           <hr style={{ borderColor: '#C9A227', margin: '5px 0' }} />
           
-          {/* Login & Register பட்டன்கள் (புதிதாக சேர்க்கப்பட்டது) */}
-          <Link href="/login" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }} onClick={() => setIsOpen(false)}>Login</Link>
+          <Link href="/login" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }} onClick={() => setIsOpen(false)}>உள்நுழை</Link>
           <Link href="/register" style={{ background: 'white', color: '#7B1E3A', padding: '10px', borderRadius: '4px', textAlign: 'center', fontWeight: 'bold', textDecoration: 'none' }} onClick={() => setIsOpen(false)}>
             பதிவு செய்ய
           </Link>
           
           <Link href="/billing" style={{ background: '#C9A227', color: '#7B1E3A', padding: '10px', borderRadius: '4px', textAlign: 'center', fontWeight: 'bold', textDecoration: 'none' }} onClick={() => setIsOpen(false)}>
-            Go Premium
+            பிரீமியம் பெற
           </Link>
         </div>
       )}
