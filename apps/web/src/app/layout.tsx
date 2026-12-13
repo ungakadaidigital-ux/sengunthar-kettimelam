@@ -50,27 +50,24 @@ function Header() {
           </div>
         </Link>
 
-        {/* Desktop Nav */}
+        {/* Desktop Nav - தமிழில் மாற்றப்பட்டுள்ளது */}
         <nav className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <Link href="/matches" className="nav-link">Find Matches</Link>
-          <Link href="/interests" className="nav-link">Interests</Link>
-          <Link href="/chat" className="nav-link">Messages</Link>
-          <Link href="/horoscope" className="nav-link">Porutham</Link>
-          <Link href="/photos" className="nav-link">Photos</Link>
+          <Link href="/matches" className="nav-link" style={{ color: 'white', textDecoration: 'none' }}>வரன் தேட</Link>
+          <Link href="/interests" className="nav-link" style={{ color: 'white', textDecoration: 'none' }}>விருப்பங்கள்</Link>
+          <Link href="/chat" className="nav-link" style={{ color: 'white', textDecoration: 'none' }}>செய்திகள்</Link>
+          <Link href="/horoscope" className="nav-link" style={{ color: 'white', textDecoration: 'none' }}>பொருத்தம்</Link>
+          <Link href="/photos" className="nav-link" style={{ color: 'white', textDecoration: 'none' }}>புகைப்படங்கள்</Link>
           
-          {/* Notification Bell */}
           <NotificationBell />
 
-          {/* Login & Register Buttons (புதிதாக சேர்க்கப்பட்டது) */}
-          <Link href="/login" className="nav-link" style={{ fontWeight: '500' }}>Login</Link>
+          <Link href="/login" className="nav-link" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>உள்நுழை</Link>
           <Link href="/register" style={{ background: '#FFFFFF', color: '#7B1E3A', padding: '8px 16px', borderRadius: '4px', fontWeight: 'bold', textDecoration: 'none' }}>
             பதிவு செய்ய
           </Link>
 
-          <Link href="/billing" className="nav-btn-gold">Go Premium</Link>
+          <Link href="/billing" className="nav-btn-gold" style={{ background: '#C9A227', color: '#7B1E3A', padding: '8px 16px', borderRadius: '4px', fontWeight: 'bold', textDecoration: 'none' }}>பிரீமியம் பெற</Link>
         </nav>
 
-        {/* Mobile Nav (Client Component) */}
         <MobileHeader />
       </div>
     </header>
