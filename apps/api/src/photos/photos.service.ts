@@ -25,9 +25,22 @@ export class PhotosService {
     return this.prisma.photo.delete({ where: { id: photoId } });
   }
 
+  async updatePhotoPrivacy(userId: string, photoId: string, privacy: 'PUBLIC' | 'PROTECTED' | 'PRIVATE') {
+    const photo = await this.prisma.photo.findUnique({
+      where: { id: photoId },
+      include: { profile: true },
+    });
+    if (!photo) throw new NotFoundException('Photo not found');
+    if (photo.profile.userId !== userId) throw new ForbiddenException('Unauthorized');
+
+    return this.prisma.photo.update({
+      where: { id: photoId },
+      data: { privacy },
+    });
+  }
+
   async getProfilePhotos(profileId: string, viewerId: string) {
     const photos = await this.prisma.photo.findMany({ where: { profileId } });
-
     const profile = await this.prisma.matrimonyProfile.findUnique({ where: { id: profileId } });
     const isOwner = profile?.userId === viewerId;
 
@@ -48,7 +61,6 @@ export class PhotosService {
     });
   }
 
-  // புதிதாகச் சேர்க்கப்பட்ட மெத்தட்:
   async getMyPhotos(userId: string) {
     const profile = await this.prisma.matrimonyProfile.findUnique({ where: { userId } });
     if (!profile) return [];
