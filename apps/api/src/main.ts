@@ -46,7 +46,7 @@ async function bootstrap() {
   app.enableShutdownHooks();
 
   const port = Number(process.env.PORT) || 4000;
-  await app.listen(port);
+  await app.listen(port, '0.0.0.0');
 
   logger.log(`Sengunthar Kettimelam API listening → http://localhost:${port}/api/v1`);
   logger.log(`CORS allowed origins: ${allowedOrigins.join(', ')}`);
