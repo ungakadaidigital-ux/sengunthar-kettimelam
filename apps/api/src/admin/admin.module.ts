@@ -1,19 +1,15 @@
 import { Module } from '@nestjs/common';
-import { JwtModule } from '@nestjs/jwt';
-import { PassportModule } from '@nestjs/passport';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
-import { AdminJwtStrategy } from './strategies/admin-jwt.strategy';
+import { PrismaModule } from '../prisma/prisma.module';
+import { NotificationsModule } from '../notifications/notifications.module'; // <-- இதைச் சேர்க்கவும்
 
 @Module({
   imports: [
-    PassportModule,
-    JwtModule.register({
-      secret: process.env.ADMIN_JWT_ACCESS_SECRET,
-      signOptions: { expiresIn: '1d' },
-    }),
+    PrismaModule, 
+    NotificationsModule // <-- இதைச் சேர்க்கவும்
   ],
   controllers: [AdminController],
-  providers: [AdminService, AdminJwtStrategy],
+  providers: [AdminService],
 })
 export class AdminModule {}
