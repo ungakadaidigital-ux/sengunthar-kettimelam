@@ -2,9 +2,23 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation'; // புதிய இம்போர்ட்
 
 export function MobileHeader() {
   const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname();
+
+  // ஆக்டிவ் ஸ்டைல் ஃபங்க்ஷன்
+  const getLinkStyle = (path: string) => ({
+    color: pathname === path ? '#7B1E3A' : 'white',
+    background: pathname === path ? 'white' : 'transparent',
+    padding: '8px 16px',
+    borderRadius: '9999px',
+    textDecoration: 'none',
+    fontWeight: pathname === path ? 'bold' : '500',
+    textAlign: 'center' as const,
+    transition: 'all 0.3s ease',
+  });
 
   return (
     <div className="mobile-nav-container" style={{ display: 'block', position: 'relative' }}>
@@ -29,30 +43,29 @@ export function MobileHeader() {
             borderRadius: '12px', 
             display: 'flex', 
             flexDirection: 'column', 
-            gap: '16px', 
+            gap: '12px', 
             minWidth: '220px',
             boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
             border: '1px solid #C9A227',
             zIndex: 100
           }}
         >
-          <Link href="/matches" style={{ color: 'white', textDecoration: 'none', fontWeight: '500' }} onClick={() => setIsOpen(false)}>வரன் தேட</Link>
-          <Link href="/interests" style={{ color: 'white', textDecoration: 'none', fontWeight: '500' }} onClick={() => setIsOpen(false)}>விருப்பங்கள்</Link>
-          <Link href="/chat" style={{ color: 'white', textDecoration: 'none', fontWeight: '500' }} onClick={() => setIsOpen(false)}>செய்திகள்</Link>
-          <Link href="/horoscope" style={{ color: 'white', textDecoration: 'none', fontWeight: '500' }} onClick={() => setIsOpen(false)}>பொருத்தம்</Link>
+          <Link href="/matches" style={getLinkStyle('/matches')} onClick={() => setIsOpen(false)}>வரன் தேட</Link>
+          <Link href="/interests" style={getLinkStyle('/interests')} onClick={() => setIsOpen(false)}>விருப்பங்கள்</Link>
+          <Link href="/chat" style={getLinkStyle('/chat')} onClick={() => setIsOpen(false)}>செய்திகள்</Link>
+          <Link href="/horoscope" style={getLinkStyle('/horoscope')} onClick={() => setIsOpen(false)}>பொருத்தம்</Link>
           
           <hr style={{ borderColor: '#C9A227', margin: '5px 0' }} />
           
-          <Link href="/login" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold', textAlign: 'center' }} onClick={() => setIsOpen(false)}>உள்நுழை</Link>
+          <Link href="/login" style={getLinkStyle('/login')} onClick={() => setIsOpen(false)}>உள்நுழை</Link>
           
-          {/* வட்ட வடிவில் (Rounded) பதிவு செய்ய பட்டன் */}
           <Link 
             href="/register" 
             style={{ 
-              background: 'white', 
+              background: '#C9A227', 
               color: '#7B1E3A', 
               padding: '12px', 
-              borderRadius: '9999px', /* வட்ட வடிவம் */
+              borderRadius: '9999px', 
               textAlign: 'center', 
               fontWeight: 'bold', 
               textDecoration: 'none' 
