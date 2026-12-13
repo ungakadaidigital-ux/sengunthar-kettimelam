@@ -6,18 +6,17 @@ import { AuthService } from './auth.service';
 import { OtpService } from './otp.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 
-// புதிதாகச் சேர்க்கப்பட்டவை
 import { PrismaModule } from '../prisma/prisma.module';
 import { RedisModule } from '../redis/redis.module';
-import { NotificationsModule } from '../notifications/notifications.module'; 
+import { NotificationsModule } from '../notifications/notifications.module'; // <-- இது மிக முக்கியம்
 
 @Module({
   imports: [
     PassportModule, 
     JwtModule.register({}),
-    PrismaModule,      // <-- PrismaService கிடைக்க
-    RedisModule,       // <-- RedisService கிடைக்க
-    NotificationsModule // <-- GatewayService கிடைக்க (இது NotificationsModule-ல் இருந்தால்)
+    PrismaModule,
+    RedisModule,
+    NotificationsModule // <-- இதன் மூலம் GatewayService கிடைக்கும்
   ],
   controllers: [AuthController],
   providers: [AuthService, OtpService, JwtStrategy],
