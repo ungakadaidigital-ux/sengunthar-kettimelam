@@ -8,18 +8,22 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 
 import { PrismaModule } from '../prisma/prisma.module';
 import { RedisModule } from '../redis/redis.module';
-import { NotificationsModule } from '../notifications/notifications.module'; // <-- இது மிக முக்கியம்
+import { GatewayService } from '../notifications/gateway.service'; // <-- நேரடியாக இம்போர்ட் செய்யவும்
 
 @Module({
   imports: [
     PassportModule, 
     JwtModule.register({}),
     PrismaModule,
-    RedisModule,
-    NotificationsModule // <-- இதன் மூலம் GatewayService கிடைக்கும்
+    RedisModule
   ],
   controllers: [AuthController],
-  providers: [AuthService, OtpService, JwtStrategy],
+  providers: [
+    AuthService, 
+    OtpService, 
+    JwtStrategy, 
+    GatewayService // <-- இங்கே நேரடியாகச் சேர்க்கவும்
+  ],
   exports: [AuthService],
 })
 export class AuthModule {}
