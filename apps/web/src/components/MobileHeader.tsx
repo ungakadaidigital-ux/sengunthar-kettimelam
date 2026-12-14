@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation'; // புதிய இம்போர்ட்
+import { usePathname } from 'next/navigation';
 
 export function MobileHeader() {
   const [isOpen, setIsOpen] = useState(false);
@@ -51,7 +51,10 @@ export function MobileHeader() {
           }}
         >
           <Link href="/matches" style={getLinkStyle('/matches')} onClick={() => setIsOpen(false)}>வரன் தேட</Link>
-          <Link href="/assisted-service" style={getLinkStyle('/assisted-service')}>திருமண உதவியாளர்</Link>
+          
+          {/* இங்கே onClick சேர்க்கப்பட்டுள்ளது */}
+          <Link href="/assisted-service" style={getLinkStyle('/assisted-service')} onClick={() => setIsOpen(false)}>திருமண உதவியாளர்</Link>
+          
           <Link href="/swipe" style={getLinkStyle('/swipe')} onClick={() => setIsOpen(false)}>AI ஸ்வைப்</Link>
           <Link href="/interests" style={getLinkStyle('/interests')} onClick={() => setIsOpen(false)}>விருப்பங்கள்</Link>
           <Link href="/chat" style={getLinkStyle('/chat')} onClick={() => setIsOpen(false)}>செய்திகள்</Link>
