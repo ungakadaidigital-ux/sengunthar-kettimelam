@@ -30,46 +30,81 @@ export default function InterestsPage() {
     }
   }
 
-  if (isLoading) return <p style={{ textAlign: 'center', marginTop: '40px' }}>Loading interests...</p>;
+  // ஆங்கில ஸ்டேட்டஸ்களைத் தமிழில் மாற்றும் பங்க்ஷன்
+  const getStatusText = (status: string) => {
+    switch (status) {
+      case 'PENDING': return 'காத்திருக்கிறது';
+      case 'ACCEPTED': return 'ஏற்றுக்கொள்ளப்பட்டது';
+      case 'DECLINED': return 'நிராகரிக்கப்பட்டது';
+      default: return status;
+    }
+  };
+
+  if (isLoading) return <p style={{ textAlign: 'center', marginTop: '40px', color: '#7B1E3A' }}>தகவல்கள் லோடு செய்யப்படுகிறது...</p>;
 
   return (
     <div style={{ padding: '24px', maxWidth: '1000px', margin: '0 auto' }}>
-      <h1 className="page-title">My Interests</h1>
+      <h1 className="page-title" style={{ fontSize: '28px', color: '#7B1E3A', marginBottom: '24px' }}>எனது விருப்பங்கள்</h1>
       
-      <h2 style={{ fontSize: '20px', color: 'var(--primary)', marginBottom: '16px' }}>Received Requests</h2>
+      {/* Received Requests */}
+      <h2 style={{ fontSize: '22px', color: '#7B1E3A', marginBottom: '16px' }}>பெறப்பட்ட விருப்பங்கள்</h2>
       {received.length === 0 ? (
-        <div className="sg-card" style={{ marginBottom: '40px' }}><div className="sg-card-body">No pending requests.</div></div>
+        <div className="sg-card" style={{ marginBottom: '40px', background: '#fff', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+          <div className="sg-card-body" style={{ padding: '24px' }}>நிலுவையில் உள்ள விருப்பங்கள் எதுவும் இல்லை.</div>
+        </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px', marginBottom: '40px' }}>
           {received.map(i => (
-            <div key={i.id} className="sg-card">
-              <div className="sg-card-body">
-                <h3 style={{ margin: '0 0 8px 0', color: 'var(--text)' }}>{i.sender.profile?.fullName || 'Unknown'}</h3>
-                <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: '0 0 16px 0' }}>{i.sender.profile?.occupation} | {i.sender.profile?.workLocation}</p>
+            <div key={i.id} className="sg-card" style={{ background: '#fff', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+              <div className="sg-card-body" style={{ padding: '24px' }}>
+                <h3 style={{ margin: '0 0 8px 0', color: '#7B1E3A', fontSize: '18px' }}>{i.sender.profile?.fullName || 'தெரியாதவர்'}</h3>
+                <p style={{ fontSize: '14px', color: '#6B5B52', margin: '0 0 16px 0' }}>
+                  {i.sender.profile?.occupation || 'தொழில் இல்லை'} | {i.sender.profile?.workLocation || 'இருப்பிடம் இல்லை'}
+                </p>
                 
-                {i.status === 'PENDING' && (
+                {i.status === 'PENDING' ? (
                   <div style={{ display: 'flex', gap: '12px' }}>
-                    <button className="sg-btn sg-btn--primary" style={{ flex: 1, padding: '8px' }} onClick={() => handleRespond(i.id, 'ACCEPTED')}>Accept</button>
-                    <button className="sg-btn sg-btn--outline" style={{ flex: 1, padding: '8px' }} onClick={() => handleRespond(i.id, 'DECLINED')}>Decline</button>
+                    <button 
+                      onClick={() => handleRespond(i.id, 'ACCEPTED')}
+                      style={{ flex: 1, padding: '10px', background: '#7B1E3A', color: '#fff', borderRadius: '6px', fontWeight: 'bold', border: 'none', cursor: 'pointer' }}
+                    >
+                      ஏற்றுக்கொள்
+                    </button>
+                    <button 
+                      onClick={() => handleRespond(i.id, 'DECLINED')}
+                      style={{ flex: 1, padding: '10px', background: '#F0EBE8', color: '#7B1E3A', borderRadius: '6px', fontWeight: 'bold', border: '1px solid #7B1E3A', cursor: 'pointer' }}
+                    >
+                      நிராகரி
+                    </button>
                   </div>
+                ) : (
+                  <span style={{ fontWeight: 'bold', color: i.status === 'ACCEPTED' ? 'green' : 'red', fontSize: '14px' }}>
+                    {getStatusText(i.status)}
+                  </span>
                 )}
-                {i.status !== 'PENDING' && <span style={{ fontWeight: 'bold', color: 'var(--primary)' }}>{i.status}</span>}
               </div>
             </div>
           ))}
         </div>
       )}
 
-      <h2 style={{ fontSize: '20px', color: 'var(--primary)', marginBottom: '16px' }}>Sent Requests</h2>
+      {/* Sent Requests */}
+      <h2 style={{ fontSize: '22px', color: '#7B1E3A', marginBottom: '16px' }}>அனுப்பப்பட்ட விருப்பங்கள்</h2>
       {sent.length === 0 ? (
-        <div className="sg-card"><div className="sg-card-body">You haven't sent any interests yet.</div></div>
+        <div className="sg-card" style={{ background: '#fff', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+          <div className="sg-card-body" style={{ padding: '24px' }}>நீங்கள் இன்னும் யாருக்கும் விருப்பம் தெரிவிக்கவில்லை.</div>
+        </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
           {sent.map(i => (
-            <div key={i.id} className="sg-card">
-              <div className="sg-card-body">
-                <h3 style={{ margin: '0 0 8px 0', color: 'var(--text)' }}>Sent to: {i.sender?.profile?.fullName || 'User'}</h3>
-                <span style={{ fontWeight: 'bold', color: 'var(--primary)' }}>{i.status}</span>
+            <div key={i.id} className="sg-card" style={{ background: '#fff', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+              <div className="sg-card-body" style={{ padding: '24px' }}>
+                <h3 style={{ margin: '0 0 8px 0', color: '#7B1E3A', fontSize: '18px' }}>
+                  அனுப்பப்பட்டவர்: {i.sender?.profile?.fullName || 'பயனர்'}
+                </h3>
+                <span style={{ fontWeight: 'bold', color: 'var(--primary)', fontSize: '14px' }}>
+                  நிலை: {getStatusText(i.status)}
+                </span>
               </div>
             </div>
           ))}
