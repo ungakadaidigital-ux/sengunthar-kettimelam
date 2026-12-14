@@ -17,7 +17,7 @@ export default function BillingPage() {
 
   async function handleUpgrade() {
     if (!scriptLoaded || typeof window === 'undefined' || !(window as any).Razorpay) {
-      alert('Payment gateway is loading. Please wait.');
+      alert('பணம் செலுத்தும் நுழைவாயில் ஏற்றப்படுகிறது. சிறிது நேரம் காத்திருக்கவும்.');
       return;
     }
     setIsLoading(true);
@@ -32,7 +32,7 @@ export default function BillingPage() {
             orderId: order.orderId,
             signature: response.razorpay_signature,
           });
-          alert('Premium Activated Successfully!');
+          alert('பிரீமியம் வெற்றிகரமாக செயல்படுத்தப்பட்டது!');
           window.location.reload();
         },
         theme: { color: '#7B1E3A' },
@@ -47,10 +47,10 @@ export default function BillingPage() {
   }
 
   async function handleCancel() {
-    if (!confirm('Are you sure you want to cancel your subscription?')) return;
+    if (!confirm('உங்கள் சந்தாவை ரத்து செய்ய விரும்புகிறீர்களா?')) return;
     try {
       await api.post('/payments/cancel-subscription');
-      alert('Subscription cancelled.');
+      alert('சந்தா ரத்து செய்யப்பட்டது.');
       window.location.reload();
     } catch (err: any) {
       alert(err.message);
@@ -60,29 +60,43 @@ export default function BillingPage() {
   return (
     <div style={{ maxWidth: '600px', margin: '40px auto', padding: '0 24px' }}>
       <Script src="https://checkout.razorpay.com/v1/checkout.js" onLoad={() => setScriptLoaded(true)} />
-      <h1 className="page-title">Billing & Subscription</h1>
+      
+      <h1 className="page-title" style={{ fontSize: '28px', color: '#7B1E3A', marginBottom: '24px', fontWeight: 'bold' }}>
+        கட்டணம் & சந்தா
+      </h1>
 
       {sub?.isPremium ? (
-        <div className="sg-card" style={{ border: '2px solid var(--primary)' }}>
+        <div className="sg-card" style={{ border: '2px solid #7B1E3A', background: '#fff', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
           <div className="sg-card-body" style={{ padding: '40px', textAlign: 'center' }}>
-            <h2 style={{ fontSize: '28px', color: 'var(--primary)', margin: '0 0 8px 0' }}>Premium Active</h2>
-            <p style={{ color: 'var(--text-muted)', marginBottom: '24px' }}>
-              Valid until: <strong>{new Date(sub.subscription.currentPeriodEnd).toLocaleDateString()}</strong>
+            <h2 style={{ fontSize: '28px', color: '#7B1E3A', margin: '0 0 8px 0', fontWeight: 'bold' }}>
+              பிரீமியம் செயலில் உள்ளது
+            </h2>
+            <p style={{ color: '#6B5B52', marginBottom: '24px', fontSize: '16px' }}>
+              செல்லுபடியாகும் தேதி: <strong>{new Date(sub.subscription.currentPeriodEnd).toLocaleDateString()}</strong>
             </p>
-            <button className="sg-btn sg-btn--outline" style={{ color: 'var(--danger)', borderColor: 'var(--danger)' }} onClick={handleCancel}>
-              Cancel Subscription
+            <button 
+              onClick={handleCancel}
+              style={{ color: '#DC2626', border: '1px solid #DC2626', padding: '10px 20px', borderRadius: '6px', background: 'transparent', fontWeight: 'bold', cursor: 'pointer' }}
+            >
+              சந்தாவை ரத்து செய்
             </button>
           </div>
         </div>
       ) : (
-        <div className="sg-card" style={{ border: '2px solid var(--primary)' }}>
+        <div className="sg-card" style={{ border: '2px solid #7B1E3A', background: '#fff', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
           <div className="sg-card-body" style={{ padding: '40px', textAlign: 'center' }}>
-            <h2 style={{ fontSize: '28px', color: 'var(--primary)', margin: '0 0 8px 0' }}>Upgrade to Premium</h2>
-            <div style={{ fontSize: '48px', fontWeight: 'bold', color: 'var(--text)', marginBottom: '24px' }}>
-              ₹2,999 <span style={{ fontSize: '18px', color: 'var(--text-muted)' }}>/ month</span>
+            <h2 style={{ fontSize: '28px', color: '#7B1E3A', margin: '0 0 8px 0', fontWeight: 'bold' }}>
+              பிரீமியத்திற்கு மேம்படுத்து
+            </h2>
+            <div style={{ fontSize: '48px', fontWeight: 'bold', color: '#1F1410', marginBottom: '24px' }}>
+              ₹2,999 <span style={{ fontSize: '18px', color: '#6B5B52', fontWeight: 'normal' }}>/ மாதம்</span>
             </div>
-            <button className="sg-btn sg-btn--primary" style={{ width: '100%', padding: '16px', fontSize: '18px' }} onClick={handleUpgrade} disabled={isLoading}>
-              {isLoading ? 'Processing...' : 'Pay with Razorpay'}
+            <button 
+              onClick={handleUpgrade} 
+              disabled={isLoading}
+              style={{ width: '100%', padding: '16px', fontSize: '18px', background: '#7B1E3A', color: '#fff', borderRadius: '6px', fontWeight: 'bold', border: 'none', cursor: isLoading ? 'not-allowed' : 'pointer' }}
+            >
+              {isLoading ? 'செயலாக்கப்படுகிறது...' : 'Razorpay மூலம் பணம் செலுத்து'}
             </button>
           </div>
         </div>
