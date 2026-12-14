@@ -29,52 +29,71 @@ export default function MatchesPage() {
 
   return (
     <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
-      <h1 className="page-title">Find Your Match</h1>
       
-      {/* Advanced Search Filters */}
-      <div className="sg-card" style={{ padding: '24px', marginBottom: '40px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+      {/* தலைப்பு தமிழில் மாற்றப்பட்டுள்ளது */}
+      <h1 className="page-title" style={{ fontSize: '28px', color: '#7B1E3A', marginBottom: '24px' }}>
+        வரன் தேடல்
+      </h1>
+      
+      {/* Search Filters - தமிழில் */}
+      <div className="sg-card" style={{ padding: '24px', marginBottom: '40px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', background: '#fff', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+        
         <div className="sg-form-group">
-          <label className="sg-label">Location</label>
-          <input className="sg-input" placeholder="e.g. Chennai" value={search.location} onChange={e => setSearch({...search, location: e.target.value})} />
+          <label className="sg-label" style={{ fontWeight: 'bold', marginBottom: '8px', display: 'block' }}>இருப்பிடம்</label>
+          <input className="sg-input" placeholder="உ.ம். சென்னை" value={search.location} onChange={e => setSearch({...search, location: e.target.value})} style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #ccc' }} />
         </div>
+        
         <div className="sg-form-group">
-          <label className="sg-label">Education</label>
-          <input className="sg-input" placeholder="e.g. B.E, MBA" value={search.education} onChange={e => setSearch({...search, education: e.target.value})} />
+          <label className="sg-label" style={{ fontWeight: 'bold', marginBottom: '8px', display: 'block' }}>படிப்பு</label>
+          <input className="sg-input" placeholder="உ.ம். B.E, MBA" value={search.education} onChange={e => setSearch({...search, education: e.target.value})} style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #ccc' }} />
         </div>
+        
         <div className="sg-form-group">
-          <label className="sg-label">Occupation</label>
-          <input className="sg-input" placeholder="e.g. Engineer" value={search.occupation} onChange={e => setSearch({...search, occupation: e.target.value})} />
+          <label className="sg-label" style={{ fontWeight: 'bold', marginBottom: '8px', display: 'block' }}>தொழில்</label>
+          <input className="sg-input" placeholder="உ.ம். பொறியாளர்" value={search.occupation} onChange={e => setSearch({...search, occupation: e.target.value})} style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #ccc' }} />
         </div>
+        
         <div className="sg-form-group">
-          <label className="sg-label">Age Range</label>
+          <label className="sg-label" style={{ fontWeight: 'bold', marginBottom: '8px', display: 'block' }}>வயது வரம்பு</label>
           <div style={{ display: 'flex', gap: '8px' }}>
-            <input className="sg-input" type="number" placeholder="Min" value={search.ageMin} onChange={e => setSearch({...search, ageMin: e.target.value})} />
-            <input className="sg-input" type="number" placeholder="Max" value={search.ageMax} onChange={e => setSearch({...search, ageMax: e.target.value})} />
+            <input className="sg-input" type="number" placeholder="குறைவு" value={search.ageMin} onChange={e => setSearch({...search, ageMin: e.target.value})} style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #ccc' }} />
+            <input className="sg-input" type="number" placeholder="அதிகம்" value={search.ageMax} onChange={e => setSearch({...search, ageMax: e.target.value})} style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #ccc' }} />
           </div>
         </div>
+        
         <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-          <button className="sg-btn sg-btn--secondary" style={{ width: '100%', height: '46px' }} onClick={handleSearch} disabled={isLoading}>
-            {isLoading ? 'Searching...' : 'Search'}
+          <button className="sg-btn sg-btn--secondary" style={{ width: '100%', height: '46px', background: '#7B1E3A', color: '#fff', borderRadius: '6px', fontWeight: 'bold', border: 'none', cursor: 'pointer' }} onClick={handleSearch} disabled={isLoading}>
+            {isLoading ? 'தேடுகிறது...' : 'தேடு'}
           </button>
         </div>
       </div>
 
       {/* Profile Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px' }}>
-        {profiles.map(p => (
-          <div key={p.id} className="sg-card">
-            <div style={{ height: '220px', background: '#F0EBE8', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#C9B8AE' }}>
-              {p.photos?.[0] ? <img src={p.photos[0].url} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '[ Profile Photo ]'}
+        {profiles.length === 0 ? (
+          <p style={{ color: '#6B5B52', gridColumn: '1 / -1', textAlign: 'center', padding: '40px' }}>
+            தேடலுக்கான முடிவுகள் இல்லை. மேலே உள்ள விவரங்களை மாற்றி மீண்டும் தேடுங்கள்.
+          </p>
+        ) : (
+          profiles.map(p => (
+            <div key={p.id} className="sg-card" style={{ background: '#fff', borderRadius: '12px', overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+              <div style={{ height: '220px', background: '#F0EBE8', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#C9B8AE' }}>
+                {p.photos?.[0] ? <img src={p.photos[0].url} alt={p.fullName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '[ புகைப்படம் இல்லை ]'}
+              </div>
+              <div className="sg-card-body" style={{ padding: '20px' }}>
+                <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#7B1E3A', margin: '0 0 8px 0' }}>{p.fullName}</h2>
+                <p style={{ fontSize: '14px', color: '#6B5B52', margin: '0 0 16px 0' }}>
+                  {p.occupation || 'குறிப்பிடப்படவில்லை'} | {p.workLocation || 'குறிப்பிடப்படவில்லை'}
+                </p>
+                
+                {/* விவரம் காண்க பட்டன் */}
+                <Link href={`/matches/${p.id}`} style={{ width: '100%', display: 'block', textAlign: 'center', textDecoration: 'none', background: '#7B1E3A', color: '#fff', padding: '10px', borderRadius: '6px', fontWeight: 'bold' }}>
+                  விவரம் காண்க
+                </Link>
+              </div>
             </div>
-            <div className="sg-card-body">
-              <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: 'var(--text)', margin: '0 0 8px 0' }}>{p.fullName}</h2>
-              <p style={{ fontSize: '14px', color: 'var(--text-muted)', margin: '0 0 16px 0' }}>{p.occupation || 'N/A'} | {p.workLocation || 'N/A'}</p>
-              <Link href={`/matches/${p.id}`} className="sg-btn sg-btn--primary" style={{ width: '100%', display: 'block', textAlign: 'center', textDecoration: 'none' }}>
-                View Profile
-              </Link>
-            </div>
-          </div>
-        ))}
+          ))
+        )}
       </div>
     </div>
   );
