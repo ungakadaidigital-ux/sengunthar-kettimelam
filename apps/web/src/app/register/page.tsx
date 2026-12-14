@@ -1,110 +1,286 @@
 'use client';
-import { useState } from 'react';
+
+import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Button, Card, CardBody, Input } from '@kettimelam/ui';
 import { api, setApiAccessToken } from '@/lib/api';
+import styles from '../auth.module.css';
+
+function isValidPhone(value: string) {
+  const digits = value.replace(/\D/g, '');
+  return digits.length >= 10 && digits.length <= 12;
+}
 
 export default function RegisterPage() {
   const router = useRouter();
+
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [isSending, setIsSending] = useState(false);
+  const [isRegistering, setIsRegistering] = useState(false);
 
-  async function handleSendOtp() {
+  async function handleSendOtp(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError('');
+    setSuccess('');
+
+    if (!isValidPhone(phone)) {
+      setError('தயவுசெய்து சரியான கைபேசி எண்ணை உள்ளிடுங்கள்.');
+      return;
+    }
+
+    setIsSending(true);
+
     try {
-      setError('');
       await api.post('/auth/otp/request', { phone });
       setStep('otp');
-    } catch (err: any) {
-      setError(err.message);
+      setSuccess('OTP அனுப்பப்பட்டது. 6 இலக்கக் குறியீட்டை உள்ளிடுங்கள்.');
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'OTP அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+      );
+    } finally {
+      setIsSending(false);
     }
   }
 
-  async function handleRegister() {
+  async function handleRegister(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError('');
+
+    if (!/^\d{6}$/.test(otp.trim())) {
+      setError('6 இலக்க OTP-ஐ மட்டும் உள்ளிடுங்கள்.');
+      return;
+    }
+
+    setIsRegistering(true);
+
     try {
-      setError('');
-      const res = await api.post<{ tokens: { accessToken: string } }>('/auth/otp/verify', { phone, otp });
+      const res = await api.post<{
+        tokens: { accessToken: string };
+      }>('/auth/otp/verify', { phone, otp });
+
       setApiAccessToken(res.tokens.accessToken);
       router.push('/profile');
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'பதிவு செய்ய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+      );
+    } finally {
+      setIsRegistering(false);
     }
+  }
+
+  function changePhone() {
+    setStep('phone');
+    setOtp('');
+    setError('');
+    setSuccess('');
   }
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '70vh', padding: '24px' }}>
-      <div className="sg-card" style={{ width: '100%', maxWidth: '420px', background: '#fff', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
-        <div className="sg-card-body" style={{ padding: '40px' }}>
-          
-          {/* இங்கே பிராண்ட் பெயர் சேர்க்கப்பட்டுள்ளது */}
-          <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-            <h1 style={{ color: '#7B1E3A', fontSize: '24px', fontWeight: 'bold', margin: '0 0 4px 0' }}>
-              செங்குந்தர் கெட்டிமேளம்
-            </h1>
-            <p style={{ color: '#C9A227', fontSize: '13px', fontWeight: 'bold', margin: 0 }}>
-              Sengunthar Kettimelam
-            </p>
+    <div className={styles.page}>
+      <div className={styles.shell}>
+        <aside className={styles.aside} aria-label="செங்குந்தர் கெட்டிமேளம்">
+          <div className={styles.asideMark} aria-hidden="true">
+            கெ
           </div>
-
-          <h2 style={{ textAlign: 'center', color: '#7B1E3A', marginBottom: '8px', fontSize: '20px' }}>
-            புதிய கணக்கை உருவாக்கு
+          <p className={styles.asideLabel}>செங்குந்தர் சமூகம்</p>
+          <h2 className={styles.asideTitle}>
+            அன்புடை நெஞ்சம் கலந்திடும் தளம்
           </h2>
-          <p style={{ textAlign: 'center', color: '#6B5B52', fontSize: '14px', marginBottom: '32px' }}>
-            உங்கள் வாழ்க்கைத் துணையை இங்கே கண்டறியுங்கள்
+          <p className={styles.asideText}>
+            உங்கள் வாழ்க்கைத் துணையை இங்கே கண்டறியுங்கள்.
           </p>
-          
-          {error && <div style={{ background: '#FEE2E2', color: '#DC2626', padding: '12px', borderRadius: '8px', fontSize: '14px', marginBottom: '20px', textAlign: 'center' }}>{error}</div>}
-          
-          {step === 'phone' ? (
-            <div>
-              <div className="sg-form-group" style={{ marginBottom: '20px' }}>
-                <label className="sg-label" style={{ fontWeight: 'bold', marginBottom: '8px', display: 'block' }}>கைபேசி எண்</label>
-                <input 
-                  type="tel" 
-                  className="sg-input" 
-                  placeholder="+91 98765 43210" 
-                  value={phone} 
-                  onChange={e => setPhone(e.target.value)} 
-                  style={{ width: '100%', padding: '12px', borderRadius: '6px', border: '1px solid #ccc' }}
-                />
-              </div>
-              <button 
-                className="sg-btn sg-btn--primary" 
-                style={{ width: '100%', padding: '12px', background: '#7B1E3A', color: '#fff', borderRadius: '6px', fontWeight: 'bold', border: 'none', cursor: 'pointer' }} 
-                onClick={handleSendOtp}
-              >
-                OTP அனுப்பு
-              </button>
-            </div>
-          ) : (
-            <div>
-              <div className="sg-form-group" style={{ marginBottom: '20px' }}>
-                <label className="sg-label" style={{ fontWeight: 'bold', marginBottom: '8px', display: 'block' }}>6 இலக்க OTP-ஐ உள்ளிடவும்</label>
-                <input 
-                  type="text" 
-                  className="sg-input" 
-                  placeholder="123456" 
-                  maxLength={6} 
-                  value={otp} 
-                  onChange={e => setOtp(e.target.value)} 
-                  style={{ width: '100%', padding: '12px', borderRadius: '6px', border: '1px solid #ccc', letterSpacing: '8px', textAlign: 'center', fontSize: '20px' }} 
-                />
-              </div>
-              <button 
-                className="sg-btn sg-btn--primary" 
-                style={{ width: '100%', padding: '12px', background: '#7B1E3A', color: '#fff', borderRadius: '6px', fontWeight: 'bold', border: 'none', cursor: 'pointer' }} 
-                onClick={handleRegister}
-              >
-                சரிபார்த்து பதிவு செய்
-              </button>
-            </div>
-          )}
 
-          <p style={{ textAlign: 'center', marginTop: '24px', fontSize: '14px', color: '#6B5B52' }}>
-            ஏற்கனவே கணக்கு உள்ளதா? <Link href="/login" style={{ color: '#7B1E3A', fontWeight: 'bold', textDecoration: 'none' }}>உள்நுழைக</Link>
-          </p>
-        </div>
+          <ul className={styles.asideList}>
+            <li className={styles.asideListItem}>
+              கைபேசி OTP மூலம் எளிய பதிவு
+            </li>
+            <li className={styles.asideListItem}>
+              தமிழ் மொழியில் தெளிவான வழிகாட்டல்
+            </li>
+            <li className={styles.asideListItem}>
+              தனியுரிமை மதிக்கப்படும் சுயவிவரப் பார்வை
+            </li>
+          </ul>
+        </aside>
+
+        <Card className={styles.card}>
+          <CardBody className={styles.cardBody}>
+            <div className={styles.brand}>
+              <span className={styles.brandTamil}>செங்குந்தர் கெட்டிமேளம்</span>
+              <span className={styles.brandEnglish}>Sengunthar Kettimelam</span>
+            </div>
+
+            <p className={styles.eyebrow}>புதிய தொடக்கம்</p>
+            <h1 className={styles.title}>புதிய கணக்கை உருவாக்கு</h1>
+            <p className={styles.subtitle}>
+              உங்கள் கைபேசி எண்ணை உள்ளிட்டு, OTP மூலம் கணக்கை
+              உருவாக்குங்கள்.
+            </p>
+
+            <div className={styles.steps} aria-hidden="true">
+              <span
+                className={`${styles.step} ${
+                  step === 'phone' ? styles.stepActive : ''
+                }`}
+              />
+              <span
+                className={`${styles.step} ${
+                  step === 'otp' ? styles.stepActive : ''
+                }`}
+              />
+            </div>
+
+            {error ? (
+              <div className={styles.errorBanner} role="alert">
+                {error}
+              </div>
+            ) : null}
+
+            {success ? (
+              <div className={styles.successBanner} role="status">
+                {success}
+              </div>
+            ) : null}
+
+            {step === 'phone' ? (
+              <form className={styles.form} onSubmit={handleSendOtp}>
+                <div className={styles.field}>
+                  <label htmlFor="register-phone" className={styles.label}>
+                    கைபேசி எண்
+                  </label>
+                  <Input
+                    id="register-phone"
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    className={styles.input}
+                    placeholder="+91 98765 43210"
+                    value={phone}
+                    onChange={(event) => setPhone(event.target.value)}
+                    aria-invalid={Boolean(error) || undefined}
+                    aria-describedby={
+                      error
+                        ? 'register-phone-hint register-error'
+                        : 'register-phone-hint'
+                    }
+                  />
+                  <p id="register-phone-hint" className={styles.hint}>
+                    +91 உடன் அல்லது 10 இலக்க எண்ணாக உள்ளிடலாம்.
+                  </p>
+                  {error ? (
+                    <p id="register-error" className={styles.hint}>
+                      {error}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className={styles.actions}>
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className={styles.submit}
+                    disabled={isSending}
+                    aria-busy={isSending || undefined}
+                  >
+                    {isSending ? (
+                      <>
+                        <span className={styles.spinner} aria-hidden="true" />
+                        அனுப்புகிறது...
+                      </>
+                    ) : (
+                      'OTP அனுப்பு'
+                    )}
+                  </Button>
+                </div>
+              </form>
+            ) : (
+              <form className={styles.form} onSubmit={handleRegister}>
+                <div className={styles.field}>
+                  <label htmlFor="register-otp" className={styles.label}>
+                    6 இலக்க OTP
+                  </label>
+                  <Input
+                    id="register-otp"
+                    name="otp"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="[0-9]*"
+                    maxLength={6}
+                    className={`${styles.input} ${styles.otpInput}`}
+                    placeholder="123456"
+                    value={otp}
+                    onChange={(event) => setOtp(event.target.value)}
+                    aria-invalid={Boolean(error) || undefined}
+                    aria-describedby={
+                      error
+                        ? 'register-otp-hint register-error'
+                        : 'register-otp-hint'
+                    }
+                  />
+                  <p id="register-otp-hint" className={styles.hint}>
+                    உங்கள் கைபேசிக்கு வந்த 6 இலக்கக் குறியீட்டை
+                    உள்ளிடுங்கள்.
+                  </p>
+                  {error ? (
+                    <p id="register-error" className={styles.hint}>
+                      {error}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className={styles.actions}>
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className={styles.submit}
+                    disabled={isRegistering}
+                    aria-busy={isRegistering || undefined}
+                  >
+                    {isRegistering ? (
+                      <>
+                        <span className={styles.spinner} aria-hidden="true" />
+                        பதிவு செய்கிறது...
+                      </>
+                    ) : (
+                      'சரிபார்த்து பதிவு செய்'
+                    )}
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className={styles.backButton}
+                    onClick={changePhone}
+                    disabled={isRegistering}
+                  >
+                    கைபேசி எண்ணை மாற்று
+                  </Button>
+                </div>
+              </form>
+            )}
+
+            <p className={styles.footer}>
+              ஏற்கனவே கணக்கு உள்ளதா?{' '}
+              <Link href="/login" className={styles.link}>
+                உள்நுழைய
+              </Link>
+            </p>
+          </CardBody>
+        </Card>
       </div>
     </div>
   );
