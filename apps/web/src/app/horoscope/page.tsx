@@ -17,28 +17,47 @@ export default function HoroscopePage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto py-8">
-      <h1 className="text-2xl font-bold mb-6 text-center">ஜாதக பொருத்தம் பார்க்க</h1>
+    <div style={{ padding: '24px', maxWidth: '800px', margin: '0 auto' }}>
+      <h1 style={{ fontSize: '28px', color: '#7B1E3A', fontWeight: 'bold', marginBottom: '24px', textAlign: 'center' }}>
+        ஜாதக பொருத்தம் பார்க்க
+      </h1>
       
-      <Card>
-        <CardBody className="flex flex-col gap-4">
-          <h2 className="font-semibold text-primary">மணமகன் (Boy)</h2>
-          <Input label="ராசி" value={form.boyRasi} onChange={e => setForm({...form, boyRasi: e.target.value})} />
-          <Input label="நட்சத்திரம்" value={form.boyNakshatram} onChange={e => setForm({...form, boyNakshatram: e.target.value})} />
+      <Card style={{ background: '#fff', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+        <CardBody style={{ padding: '32px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          
+          {/* மணமகன் விவரம் */}
+          <h2 style={{ fontSize: '18px', fontWeight: 'bold', color: '#7B1E3A', margin: '0 0 8px 0', borderBottom: '1px solid #E5D9D3', paddingBottom: '8px' }}>
+            மணமகன் விவரம்
+          </h2>
+          <Input label="ராசி" placeholder="உ.ம். மேஷம்" value={form.boyRasi} onChange={(e: any) => setForm({...form, boyRasi: e.target.value})} />
+          <Input label="நட்சத்திரம்" placeholder="உ.ம். அஸ்வினி" value={form.boyNakshatram} onChange={(e: any) => setForm({...form, boyNakshatram: e.target.value})} />
 
-          <h2 className="font-semibold text-primary mt-4">மணமகள் (Girl)</h2>
-          <Input label="ராசி" value={form.girlRasi} onChange={e => setForm({...form, girlRasi: e.target.value})} />
-          <Input label="நட்சத்திரம்" value={form.girlNakshatram} onChange={e => setForm({...form, girlNakshatram: e.target.value})} />
+          {/* மணமகள் விவரம் */}
+          <h2 style={{ fontSize: '18px', fontWeight: 'bold', color: '#7B1E3A', margin: '16px 0 8px 0', borderBottom: '1px solid #E5D9D3', paddingBottom: '8px' }}>
+            மணமகள் விவரம்
+          </h2>
+          <Input label="ராசி" placeholder="உ.ம். ரிஷபம்" value={form.girlRasi} onChange={(e: any) => setForm({...form, girlRasi: e.target.value})} />
+          <Input label="நட்சத்திரம்" placeholder="உ.ம். பரணி" value={form.girlNakshatram} onChange={(e: any) => setForm({...form, girlNakshatram: e.target.value})} />
 
-          <Button onClick={handleMatch} className="mt-4">பொருத்தம் பார்</Button>
+          <Button 
+            onClick={handleMatch} 
+            style={{ marginTop: '16px', background: '#7B1E3A', color: '#fff', padding: '12px', borderRadius: '6px', fontWeight: 'bold', border: 'none', cursor: 'pointer', width: '100%' }}
+          >
+            பொருத்தம் பார்
+          </Button>
         </CardBody>
       </Card>
 
+      {/* முடிவு பகுதி */}
       {result && (
-        <Card className="mt-6 border-2 border-primary">
-          <CardBody className="text-center">
-            <h2 className="text-xl font-bold mb-2">பொருத்தம்: {result.totalScore} / 10</h2>
-            <p className="text-lg text-primary font-semibold">{result.message}</p>
+        <Card style={{ marginTop: '24px', border: '2px solid #C9A227', background: '#fff', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
+          <CardBody style={{ textAlign: 'center', padding: '32px' }}>
+            <h2 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '12px', color: '#7B1E3A' }}>
+              பொருத்தம்: {result.totalScore} / 10
+            </h2>
+            <p style={{ fontSize: '18px', color: '#6B5B52', fontWeight: 'bold' }}>
+              {result.message}
+            </p>
           </CardBody>
         </Card>
       )}
