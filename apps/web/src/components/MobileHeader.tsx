@@ -51,6 +51,7 @@ export function MobileHeader() {
           }}
         >
           <Link href="/matches" style={getLinkStyle('/matches')} onClick={() => setIsOpen(false)}>வரன் தேட</Link>
+          <Link href="/swipe" style={getLinkStyle('/swipe')} onClick={() => setIsOpen(false)}>AI ஸ்வைப்</Link>
           <Link href="/interests" style={getLinkStyle('/interests')} onClick={() => setIsOpen(false)}>விருப்பங்கள்</Link>
           <Link href="/chat" style={getLinkStyle('/chat')} onClick={() => setIsOpen(false)}>செய்திகள்</Link>
           <Link href="/horoscope" style={getLinkStyle('/horoscope')} onClick={() => setIsOpen(false)}>பொருத்தம்</Link>
