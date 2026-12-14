@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import { Noto_Sans_Tamil, Inter } from 'next/font/google';
 import Link from 'next/link';
 import { MobileHeader } from '@/components/MobileHeader';
-import { DesktopNav } from '@/components/DesktopNav'; // புதிய இம்போர்ட்
+import { DesktopNav } from '@/components/DesktopNav';
+import { BrandHeader } from '@/components/BrandHeader'; // புதிய இம்போர்ட்
 
 const tamilFont = Noto_Sans_Tamil({ 
   subsets: ['tamil'], 
@@ -26,6 +27,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ta" className={`${tamilFont.variable} ${interFont.variable}`}>
       <body style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#FAF7F5' }}>
         <Header />
+        
+        {/* புதிய பிராண்ட் ஹெட்டர் இங்கே இணைக்கப்பட்டுள்ளது */}
+        <BrandHeader />
+
         <main style={{ minHeight: '80vh', flex: 1 }}>
           {children}
         </main>
@@ -43,17 +48,13 @@ function Header() {
       <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         
         <Link href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          {/* லோகோ இங்கே உள்ளது */}
           <img src="/logo.png" alt="Logo" style={{ width: '50px', height: '50px', objectFit: 'contain' }} />
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 'bold', color: '#C9A227' }}>Sengunthar Kettimelam</h1>
           </div>
         </Link>
 
-        {/* டெஸ்க்டாப் மெனு (புதிய காம்போனென்ட்) */}
         <DesktopNav />
-
-        {/* மொபைல் மெனு */}
         <MobileHeader />
       </div>
     </header>
