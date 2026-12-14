@@ -1,12 +1,11 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
 import Redis from 'ioredis';
 
-/**
- * Fixed-window counter — atomic.
- * INCR the key; if this is the first increment, set expiry.
- * Running both inside a Lua script avoids the INCR/EXPIRE race where
- * a process crash between the two commands would leave a key with no TTL.
- */
 const INCR_WITH_TTL_SCRIPT = `
   local current = redis.call('INCR', KEYS[1])
   if current == 1 then
@@ -15,10 +14,6 @@ const INCR_WITH_TTL_SCRIPT = `
   return current
 `;
 
-/**
- * Maximum time to wait for a graceful QUIT before forcing disconnect().
- * ioredis quit() can hang when the connection is in a reconnecting state.
- */
 const QUIT_TIMEOUT_MS = 2000;
 
 @Injectable()
@@ -27,9 +22,13 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   private client!: Redis;
 
   onModuleInit(): void {
-    const url = process.env.REDIS_URL ?? 'redis://localhost:6379';
+    const url = process.env.REDIS_URL;
 
-    this.client = new Redis(url, {
+    if (process.env.NODE_ENV === 'production' && !url) {
+      throw new Error('REDIS_URL is required in production');
+    }
+
+    this.client = new Redis(url ?? 'redis://localhost:6379', {
       lazyConnect: false,
       maxRetriesPerRequest: 3,
     });
@@ -42,7 +41,6 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
 
   async onModuleDestroy(): Promise<void> {
     const client = this.client;
-
     if (!client) return;
     if (client.status === 'end') return;
 
@@ -53,11 +51,13 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
       /* handled below via Promise.race */
     });
 
-    const timeoutPromise = new Promise<never>((_resolve, reject) => {
+    const timeoutPromise = new Promise((_resolve, reject) => {
       timer = setTimeout(
         () =>
           reject(
-            new Error(`quit() did not complete within ${QUIT_TIMEOUT_MS}ms`),
+            new Error(
+              `quit() did not complete within ${QUIT_TIMEOUT_MS}ms`,
+            ),
           ),
         QUIT_TIMEOUT_MS,
       );
@@ -71,6 +71,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
       this.logger.warn(
         `Redis quit() failed or timed out (${message}); forcing disconnect()`,
       );
+
       try {
         client.disconnect();
         this.logger.log('Redis disconnected (forced)');
@@ -102,7 +103,12 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   }
 
   async incr(key: string, ttlSeconds: number): Promise<number> {
-    const result = await this.client.eval(INCR_WITH_TTL_SCRIPT, 1, key, ttlSeconds);
+    const result = await this.client.eval(
+      INCR_WITH_TTL_SCRIPT,
+      1,
+      key,
+      ttlSeconds,
+    );
     return Number(result);
   }
 }
