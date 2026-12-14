@@ -21,6 +21,7 @@ export function DesktopNav() {
   return (
     <nav className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
       <Link href="/matches" style={getLinkStyle('/matches')}>வரன் தேட</Link>
+      <Link href="/assisted-service" style={getLinkStyle('/assisted-service')}>திருமண உதவியாளர்</Link>
       <Link href="/swipe" style={getLinkStyle('/swipe')}>AI ஸ்வைப்</Link>
       <Link href="/interests" style={getLinkStyle('/interests')}>விருப்பங்கள்</Link>
       <Link href="/chat" style={getLinkStyle('/chat')}>செய்திகள்</Link>
