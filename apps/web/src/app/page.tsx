@@ -13,72 +13,14 @@ import { api } from '@/lib/api';
 import styles from './page.module.css';
 
 const DISTRICTS = [
-  'அரியலூர்',
-  'சென்னை',
-  'கோயம்புத்தூர்',
-  'கடலூர்',
-  'தர்மபுரி',
-  'திண்டுக்கல்',
-  'ஈரோடு',
-  'கன்னியாகுமரி',
-  'கரூர்',
-  'கிருஷ்ணகிரி',
-  'மதுரை',
-  'நாகப்பட்டினம்',
-  'நாமக்கல்',
-  'நீலகிரி',
-  'பெரம்பலூர்',
-  'புதுக்கோட்டை',
-  'ராமநாதபுரம்',
-  'சேலம்',
-  'சிவகங்கை',
-  'தஞ்சாவூர்',
-  'தேனி',
-  'தூத்துக்குடி',
-  'திருச்சி',
-  'திருவள்ளூர்',
-  'திருவாரூர்',
-  'திருப்பூர்',
-  'திருநெல்வேலி',
-  'திருப்பத்தூர்',
-  'வேலூர்',
-  'விழுப்புரம்',
-  'விருதுநகர்',
-  'செங்கல்பட்டு',
-  'ராணிப்பேட்டை',
-  'மயிலாடுதுறை',
-  'கள்ளக்குறிச்சி',
-  'தென்காசி',
-];
-
-const NAKSHATRAMS = [
-  'அஸ்வினி',
-  'பரணி',
-  'கார்த்திகை',
-  'ரோகிணி',
-  'மிருகசீரிஷம்',
-  'திருவாதிரை',
-  'புனர்பூசம்',
-  'பூசம்',
-  'ஆயில்யம்',
-  'மகம்',
-  'பூரம்',
-  'உத்திரம்',
-  'ஹஸ்தம்',
-  'சித்திரை',
-  'சுவாதி',
-  'விசாகம்',
-  'அனுஷம்',
-  'கேட்டை',
-  'மூலம்',
-  'பூராடம்',
-  'உத்திராடம்',
-  'திருவோணம்',
-  'அவிட்டம்',
-  'சதயம்',
-  'பூரட்டாதி',
-  'உத்திரட்டாதி',
-  'ரேவதி',
+  'அரியலூர்', 'சென்னை', 'கோயம்புத்தூர்', 'கடலூர்', 'தர்மபுரி',
+  'திண்டுக்கல்', 'ஈரோடு', 'கன்னியாகுமரி', 'கரூர்', 'கிருஷ்ணகிரி',
+  'மதுரை', 'நாகப்பட்டினம்', 'நாமக்கல்', 'நீலகிரி', 'பெரம்பலூர்',
+  'புதுக்கோட்டை', 'ராமநாதபுரம்', 'சேலம்', 'சிவகங்கை', 'தஞ்சாவூர்',
+  'தேனி', 'தூத்துக்குடி', 'திருச்சி', 'திருவள்ளூர்', 'திருவாரூர்',
+  'திருப்பூர்', 'திருநெல்வேலி', 'திருப்பத்தூர்', 'வேலூர்', 'விழுப்புரம்',
+  'விருதுநகர்', 'செங்கல்பட்டு', 'ராணிப்பேட்டை', 'மயிலாடுதுறை',
+  'கள்ளக்குறிச்சி', 'தென்காசி',
 ];
 
 const AGE_GROUPS = [
@@ -114,8 +56,8 @@ type LoadStatus = 'idle' | 'loading' | 'ready' | 'empty' | 'error';
 type SearchFilters = {
   gender: string;
   ageGroup: string;
-  nakshatram: string;
   district: string;
+  education: string;
 };
 
 function ProfileCard({ profile }: { profile: SearchProfile }) {
@@ -138,13 +80,9 @@ function ProfileCard({ profile }: { profile: SearchProfile }) {
           />
         ) : (
           <div className={styles.privatePhoto}>
-            <span className={styles.privatePhotoMark} aria-hidden="true">
-              ◇
-            </span>
+            <span className={styles.privatePhotoMark} aria-hidden="true">◇</span>
             <p>
-              {photo?.url
-                ? 'புகைப்படம் தனியுரிமையுடன்'
-                : 'புகைப்படம் இல்லை'}
+              {photo?.url ? 'புகைப்படம் தனியுரிமையுடன்' : 'புகைப்படம் இல்லை'}
             </p>
           </div>
         )}
@@ -154,10 +92,8 @@ function ProfileCard({ profile }: { profile: SearchProfile }) {
         <h3 className={styles.profileName}>
           {profile.fullName || 'சுயவிவரம்'}
         </h3>
-
         {meta ? <p className={styles.profileMeta}>{meta}</p> : null}
         {education ? <p className={styles.profileEdu}>{education}</p> : null}
-
         <Link href={`/matches/${profile.id}`} className={styles.cardLink}>
           விவரம் காண்க
         </Link>
@@ -170,8 +106,8 @@ export default function HomePage() {
   const [filters, setFilters] = useState<SearchFilters>({
     gender: '',
     ageGroup: '',
-    nakshatram: '',
     district: '',
+    education: '',
   });
 
   const [searchStatus, setSearchStatus] = useState<LoadStatus>('idle');
@@ -183,7 +119,6 @@ export default function HomePage() {
 
   const loadFeatured = useCallback(async () => {
     setFeaturedStatus('loading');
-
     try {
       const res = await api.get<ProfileSearchResponse>(
         '/profiles/search?page=1&pageSize=4',
@@ -210,20 +145,15 @@ export default function HomePage() {
 
   async function runSearch() {
     setSearchStatus('loading');
-
     try {
       const params = new URLSearchParams();
       params.set('page', '1');
       params.set('pageSize', '6');
 
-      if (filters.gender) {
-        params.set('gender', filters.gender);
-      }
-      if (filters.district) {
-        params.set('location', filters.district);
-      }
-      if (filters.nakshatram) {
-        params.set('nakshatram', filters.nakshatram);
+      if (filters.gender) params.set('gender', filters.gender);
+      if (filters.district) params.set('location', filters.district);
+      if (filters.education.trim()) {
+        params.set('education', filters.education.trim());
       }
 
       const age = AGE_GROUPS.find((group) => group.label === filters.ageGroup);
@@ -265,17 +195,14 @@ export default function HomePage() {
             <p className={styles.eyebrow}>
               செங்குந்தர் சமூகத்திற்கான திருமணத் தளம்
             </p>
-
             <h1 className={styles.title}>
               செங்குந்தர்
               <span className={styles.titleAccent}>கெட்டிமேளம்</span>
             </h1>
-
             <p className={styles.lead}>
               அன்புடை நெஞ்சம் கலந்திடும் தளம். சமூக நம்பிக்கையுடன்,
               தமிழ் மொழியில், உங்கள் வாழ்க்கைத் துணையைத் தேடுங்கள்.
             </p>
-
             <div className={styles.heroActions}>
               <Link href="/register" className={styles.primaryAction}>
                 இப்போதே பதிவு செய்யுங்கள்
@@ -284,7 +211,6 @@ export default function HomePage() {
                 வரன்களைத் தேடுங்கள்
               </Link>
             </div>
-
             <p className={styles.heroNote}>
               கைபேசி OTP மூலம் பாதுகாப்பான உள்நுழைவு
             </p>
@@ -292,45 +218,37 @@ export default function HomePage() {
 
           <Card className={styles.heroPanel}>
             <CardBody className={styles.heroPanelBody}>
-              <div className={styles.panelMark} aria-hidden="true">
-                கெ
-              </div>
+              <img
+                src="/logo.png"
+                alt=""
+                aria-hidden="true"
+                className={styles.panelMark}
+              />
               <p className={styles.panelLabel}>சமூக நம்பிக்கை</p>
               <h2 className={styles.panelTitle}>
                 உங்கள் வரனை நம்பிக்கையுடன் தேடுங்கள்
               </h2>
-
               <ul className={styles.trustList}>
                 <li className={styles.trustItem}>
                   <span className={styles.trustNumber}>01</span>
                   <div>
-                    <strong className={styles.trustTitle}>
-                      சுயவிவரச் சரிபார்ப்பு
-                    </strong>
-                    <p className={styles.trustCopy}>
-                      நிர்வாகக் குழு சரிபார்ப்பு நடைமுறை.
-                    </p>
+                    <strong className={styles.trustTitle}>சுயவிவரச் சரிபார்ப்பு</strong>
+                    <p className={styles.trustCopy}>நிர்வாகக் குழு சரிபார்ப்பு நடைமுறை.</p>
                   </div>
                 </li>
-
                 <li className={styles.trustItem}>
                   <span className={styles.trustNumber}>02</span>
                   <div>
-                    <strong className={styles.trustTitle}>
-                      புகைப்படத் தனியுரிமை
-                    </strong>
+                    <strong className={styles.trustTitle}>புகைப்படத் தனியுரிமை</strong>
                     <p className={styles.trustCopy}>
                       உங்கள் தனியுரிமை அமைப்புகளின்படி படங்கள் காட்டப்படும்.
                     </p>
                   </div>
                 </li>
-
                 <li className={styles.trustItem}>
                   <span className={styles.trustNumber}>03</span>
                   <div>
-                    <strong className={styles.trustTitle}>
-                      தமிழ் மொழி வழிகாட்டல்
-                    </strong>
+                    <strong className={styles.trustTitle}>தமிழ் மொழி வழிகாட்டல்</strong>
                     <p className={styles.trustCopy}>
                       தெளிவான தமிழ் இடைமுகம், எல்லா திரைகளிலும்.
                     </p>
@@ -342,10 +260,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section
-        className={styles.searchSection}
-        aria-labelledby="search-title"
-      >
+      <section className={styles.searchSection} aria-labelledby="search-title">
         <div className="container">
           <div className={styles.sectionHead}>
             <p className={styles.kicker}>வரன் தேடல்</p>
@@ -353,8 +268,8 @@ export default function HomePage() {
               உங்களுக்கான வரனைக் கண்டறியுங்கள்
             </h2>
             <p className={styles.sectionCopy}>
-              மணமகன் அல்லது மணமகள், வயது, நட்சத்திரம் மற்றும்
-              மாவட்டத்தைக் கொண்டு தேடுங்கள்.
+              மணமகன் அல்லது மணமகள், வயது, மாவட்டம் மற்றும் படிப்பைக்
+              கொண்டு தேடுங்கள்.
             </p>
           </div>
 
@@ -372,9 +287,7 @@ export default function HomePage() {
                 name="gender"
                 className={styles.select}
                 value={filters.gender}
-                onChange={(event) =>
-                  updateFilter('gender', event.target.value)
-                }
+                onChange={(e) => updateFilter('gender', e.target.value)}
               >
                 <option value="">அனைத்தும்</option>
                 <option value="MALE">மணமகன்</option>
@@ -383,44 +296,18 @@ export default function HomePage() {
             </div>
 
             <div className={styles.field}>
-              <label htmlFor="search-age" className={styles.label}>
-                வயது
-              </label>
+              <label htmlFor="search-age" className={styles.label}>வயது</label>
               <select
                 id="search-age"
                 name="age"
                 className={styles.select}
                 value={filters.ageGroup}
-                onChange={(event) =>
-                  updateFilter('ageGroup', event.target.value)
-                }
+                onChange={(e) => updateFilter('ageGroup', e.target.value)}
               >
                 <option value="">அனைத்து வயது</option>
                 {AGE_GROUPS.map((group) => (
                   <option key={group.label} value={group.label}>
                     {group.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className={styles.field}>
-              <label htmlFor="search-nakshatram" className={styles.label}>
-                நட்சத்திரம்
-              </label>
-              <select
-                id="search-nakshatram"
-                name="nakshatram"
-                className={styles.select}
-                value={filters.nakshatram}
-                onChange={(event) =>
-                  updateFilter('nakshatram', event.target.value)
-                }
-              >
-                <option value="">அனைத்து நட்சத்திரம்</option>
-                {NAKSHATRAMS.map((nakshatram) => (
-                  <option key={nakshatram} value={nakshatram}>
-                    {nakshatram}
                   </option>
                 ))}
               </select>
@@ -435,9 +322,7 @@ export default function HomePage() {
                 name="district"
                 className={styles.select}
                 value={filters.district}
-                onChange={(event) =>
-                  updateFilter('district', event.target.value)
-                }
+                onChange={(e) => updateFilter('district', e.target.value)}
               >
                 <option value="">அனைத்து மாவட்டங்கள்</option>
                 {DISTRICTS.map((district) => (
@@ -446,6 +331,21 @@ export default function HomePage() {
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div className={styles.field}>
+              <label htmlFor="search-education" className={styles.label}>
+                படிப்பு
+              </label>
+              <input
+                id="search-education"
+                name="education"
+                type="text"
+                className={styles.input}
+                placeholder="உ.ம். B.E, MBA"
+                value={filters.education}
+                onChange={(e) => updateFilter('education', e.target.value)}
+              />
             </div>
 
             <div className={styles.searchAction}>
@@ -466,8 +366,7 @@ export default function HomePage() {
                 )}
               </Button>
               <p className={styles.searchHint}>
-                தேடல் முடிவுகள் உங்கள் உள்நுழைவு அனுமதியின்படி
-                காட்டப்படும்.
+                தேடல் முடிவுகள் உங்கள் உள்நுழைவு அனுமதியின்படி காட்டப்படும்.
               </p>
             </div>
           </form>
@@ -528,9 +427,7 @@ export default function HomePage() {
 
             {searchStatus === 'empty' ? (
               <div className={styles.stateBox}>
-                <h3 className={styles.stateTitle}>
-                  மன்னிக்கவும்!
-                </h3>
+                <h3 className={styles.stateTitle}>மன்னிக்கவும்!</h3>
                 <p className={styles.stateText}>
                   தங்கள் தேடலுக்குரிய வரன்கள் யாரும் இல்லை. வடிகட்டிகளை
                   மாற்றி மீண்டும் தேடுங்கள்.
@@ -560,8 +457,7 @@ export default function HomePage() {
               புதிய வரன்கள்
             </h2>
             <p className={styles.sectionCopy}>
-              API-இல் இருந்து நேரடியாகப் பெறப்படும் சமீபத்திய
-              சுயவிவரங்கள்.
+              API-இல் இருந்து நேரடியாகப் பெறப்படும் சமீபத்திய சுயவிவரங்கள்.
             </p>
           </div>
 
@@ -579,8 +475,7 @@ export default function HomePage() {
                 புதிய வரன்களைப் பெற முடியவில்லை
               </h3>
               <p className={styles.stateText}>
-                உள்நுழைவு தேவைப்படலாம் அல்லது இணைப்பில் சிக்கல்
-                இருக்கலாம்.
+                உள்நுழைவு தேவைப்படலாம் அல்லது இணைப்பில் சிக்கல் இருக்கலாம்.
               </p>
               <div className={styles.stateActions}>
                 <button
@@ -618,10 +513,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section
-        className={styles.trustSection}
-        aria-labelledby="trust-title"
-      >
+      <section className={styles.trustSection} aria-labelledby="trust-title">
         <div className="container">
           <div className={styles.sectionHead}>
             <p className={styles.kicker}>நம்பிக்கை</p>
@@ -639,7 +531,6 @@ export default function HomePage() {
                 கீழ் மதிப்பாய்வு செய்யப்படுகின்றன.
               </p>
             </article>
-
             <article className={styles.trustCard}>
               <span className={styles.trustIndex}>02</span>
               <h3 className={styles.trustCardTitle}>புகைப்படத் தனியுரிமை</h3>
@@ -648,7 +539,6 @@ export default function HomePage() {
                 தனியுரிமை அமைப்புகளின்படி காட்டப்படுகின்றன.
               </p>
             </article>
-
             <article className={styles.trustCard}>
               <span className={styles.trustIndex}>03</span>
               <h3 className={styles.trustCardTitle}>தமிழ் மொழி ஆதரவு</h3>
