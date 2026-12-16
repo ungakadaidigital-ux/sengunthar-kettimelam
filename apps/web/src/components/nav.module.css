@@ -1,0 +1,154 @@
+.desktopNav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.navLink {
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 7px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.navLink:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.navLinkActive,
+.navLinkActive:hover {
+  background: #ffffff;
+  color: var(--primary, #7b1e3a);
+  font-weight: 700;
+}
+
+.navBtnGold {
+  background: var(--secondary, #c9a227);
+  color: var(--primary, #7b1e3a);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 13px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.navBtnGold:hover {
+  background: #b8901f;
+}
+
+.navLogout {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.navLogout:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.mobileNavContainer {
+  display: none;
+  position: relative;
+}
+
+.hamburgerBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 26px;
+  cursor: pointer;
+  padding: 0 8px;
+}
+
+.mobileDropdown {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  background: var(--primary, #7b1e3a);
+  border: 1px solid var(--secondary, #c9a227);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 230px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+  z-index: 100;
+}
+
+.mobileLink {
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 10px 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.mobileLink:hover,
+.mobileLinkActive {
+  background: #ffffff;
+  color: var(--primary, #7b1e3a);
+}
+
+.mobileBtnGold {
+  background: var(--secondary, #c9a227);
+  color: var(--primary, #7b1e3a);
+  text-align: center;
+  font-weight: 700;
+  padding: 11px 12px;
+  border-radius: 999px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.mobileLogout {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .desktopNav {
+    display: none;
+  }
+
+  .mobileNavContainer {
+    display: block;
+  }
+}
