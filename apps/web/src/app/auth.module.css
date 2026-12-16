@@ -50,14 +50,17 @@
   pointer-events: none;
 }
 
-/* Logo mark — replaces the old "கெ" text mark */
+/* Transparent gold logo mark — same technique as homepage watermark */
 .asideMark {
   position: relative;
   display: block;
-  width: 72px;
-  height: 72px;
+  width: 84px;
+  height: 84px;
   object-fit: contain;
-  opacity: 0.9;
+  opacity: 0.95;
+  filter: invert(1) sepia(1) saturate(4) hue-rotate(-10deg) brightness(1.35);
+  mix-blend-mode: screen;
+  border-radius: 50%;
 }
 
 .asideLabel {
