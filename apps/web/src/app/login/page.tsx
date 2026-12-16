@@ -91,9 +91,12 @@ export default function LoginPage() {
     <div className={styles.page}>
       <div className={styles.shell}>
         <aside className={styles.aside} aria-label="செங்குந்தர் கெட்டிமேளம்">
-          <div className={styles.asideMark} aria-hidden="true">
-            கெ
-          </div>
+          <img
+            src="/logo.png"
+            alt=""
+            aria-hidden="true"
+            className={styles.asideMark}
+          />
           <p className={styles.asideLabel}>செங்குந்தர் சமூகம்</p>
           <h2 className={styles.asideTitle}>
             அன்புடை நெஞ்சம் கலந்திடும் தளம்
