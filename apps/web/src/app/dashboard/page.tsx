@@ -2,26 +2,26 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { RequireAuth } from '@/components/RequireAuth';
+import { useAuth } from '@/lib/use-auth';
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { isReady, isAuthenticated } = useAuth();
 
   useEffect(() => {
-    router.replace('/profile');
-  }, [router]);
+    if (!isReady) return;
+    router.replace(isAuthenticated ? '/profile' : '/login');
+  }, [isReady, isAuthenticated, router]);
 
   return (
-    <RequireAuth>
-      <p
-        style={{
-          textAlign: 'center',
-          marginTop: '40px',
-          color: '#7B1E3A',
-        }}
-      >
-        சுயவிவரத்திற்குத் திருப்புகிறது...
-      </p>
-    </RequireAuth>
+    <p
+      style={{
+        textAlign: 'center',
+        marginTop: '40px',
+        color: '#7B1E3A',
+      }}
+    >
+      திருப்புகிறது...
+    </p>
   );
 }
