@@ -130,21 +130,31 @@
   color: #fff;
 }
 
-/* Logo watermark — replaces the old "கெ" text mark */
+/* Centered gold logo watermark.
+   Logo image has an opaque white background.
+   invert(1) turns white -> black; sepia/saturate/hue-rotate/brightness
+   re-tints the artwork to warm gold; mix-blend-mode: screen makes the
+   black background fully transparent so only the gold emblem glows. */
 .panelMark {
   position: absolute;
-  right: 18px;
-  top: -12px;
-  width: 200px;
-  height: 200px;
+  top: 50%;
+  left: 50%;
+  width: 280px;
+  height: 280px;
+  max-width: 85%;
   object-fit: contain;
-  opacity: 0.16;
-  filter: brightness(0) invert(1);
+  transform: translate(-50%, -50%);
+  opacity: 0.18;
+  filter: invert(1) sepia(1) saturate(4) hue-rotate(-10deg) brightness(1.35);
+  mix-blend-mode: screen;
+  border-radius: 50%;
   pointer-events: none;
+  z-index: 0;
 }
 
 .panelLabel {
   position: relative;
+  z-index: 1;
   margin: 0 0 10px;
   color: var(--gold-soft);
   font-size: 13px;
@@ -153,6 +163,7 @@
 
 .panelTitle {
   position: relative;
+  z-index: 1;
   max-width: 380px;
   margin: 0;
   color: #fff;
@@ -162,6 +173,7 @@
 
 .trustList {
   position: relative;
+  z-index: 1;
   display: grid;
   gap: 18px;
   margin: 26px 0 0;
