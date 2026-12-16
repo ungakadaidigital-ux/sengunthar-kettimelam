@@ -1,84 +1,108 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useAuth } from '@/lib/use-auth';
+import styles from './nav.module.css';
+
+const PUBLIC_LINKS = [
+  { href: '/', label: 'முகப்பு' },
+  { href: '/matches', label: 'மணமகன் / மணமகள் தேடல்' },
+];
+
+const AUTH_LINKS = [
+  { href: '/', label: 'முகப்பு' },
+  { href: '/matches', label: 'தேடல்' },
+  { href: '/interests', label: 'விருப்பங்கள்' },
+  { href: '/chat', label: 'செய்திகள்' },
+  { href: '/profile', label: 'Profile' },
+];
 
 export function MobileHeader() {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
+  const { isReady, isAuthenticated, logout } = useAuth();
 
-  // ஆக்டிவ் ஸ்டைல் ஃபங்க்ஷன்
-  const getLinkStyle = (path: string) => ({
-    color: pathname === path ? '#7B1E3A' : 'white',
-    background: pathname === path ? 'white' : 'transparent',
-    padding: '8px 16px',
-    borderRadius: '9999px',
-    textDecoration: 'none',
-    fontWeight: pathname === path ? 'bold' : '500',
-    textAlign: 'center' as const,
-    transition: 'all 0.3s ease',
-  });
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
+
+  function handleLogout() {
+    logout();
+    setIsOpen(false);
+    router.replace('/');
+  }
+
+  const links = isAuthenticated ? AUTH_LINKS : PUBLIC_LINKS;
 
   return (
-    <div className="mobile-nav-container" style={{ display: 'block', position: 'relative' }}>
-      
-      <button 
-        className="hamburger-btn" 
-        onClick={() => setIsOpen(!isOpen)}
-        style={{ background: 'transparent', border: 'none', color: 'white', fontSize: '28px', cursor: 'pointer', padding: '0 10px' }}
+    <div className={styles.mobileNavContainer}>
+      <button
+        type="button"
+        className={styles.hamburgerBtn}
+        aria-label="மெனு"
+        aria-expanded={isOpen}
+        aria-controls="mobile-nav-menu"
+        onClick={() => setIsOpen((open) => !open)}
       >
         {isOpen ? '✕' : '☰'}
       </button>
 
-      {isOpen && (
-        <div 
-          className="mobile-menu-dropdown" 
-          style={{ 
-            position: 'absolute', 
-            top: '50px', 
-            right: '0', 
-            background: '#7B1E3A', 
-            padding: '20px', 
-            borderRadius: '12px', 
-            display: 'flex', 
-            flexDirection: 'column', 
-            gap: '12px', 
-            minWidth: '220px',
-            boxShadow: '0 10px 25px rgba(0,0,0,0.5)',
-            border: '1px solid #C9A227',
-            zIndex: 100
-          }}
+      {isOpen && isReady && (
+        <div
+          id="mobile-nav-menu"
+          className={styles.mobileDropdown}
+          role="menu"
         >
-          <Link href="/matches" style={getLinkStyle('/matches')} onClick={() => setIsOpen(false)}>வரன் தேட</Link>
-          
-          {/* இங்கே onClick சேர்க்கப்பட்டுள்ளது */}
-          <Link href="/assisted-service" style={getLinkStyle('/assisted-service')} onClick={() => setIsOpen(false)}>திருமண உதவியாளர்</Link>
-          
-          <Link href="/swipe" style={getLinkStyle('/swipe')} onClick={() => setIsOpen(false)}>AI ஸ்வைப்</Link>
-          <Link href="/interests" style={getLinkStyle('/interests')} onClick={() => setIsOpen(false)}>விருப்பங்கள்</Link>
-          <Link href="/chat" style={getLinkStyle('/chat')} onClick={() => setIsOpen(false)}>செய்திகள்</Link>
-          <Link href="/horoscope" style={getLinkStyle('/horoscope')} onClick={() => setIsOpen(false)}>பொருத்தம்</Link>
-          
-          <hr style={{ borderColor: '#C9A227', margin: '5px 0' }} />
-          
-          <Link href="/login" style={getLinkStyle('/login')} onClick={() => setIsOpen(false)}>உள்நுழை</Link>
-          
-          <Link 
-            href="/register" 
-            style={{ 
-              background: '#C9A227', 
-              color: '#7B1E3A', 
-              padding: '12px', 
-              borderRadius: '9999px', 
-              textAlign: 'center', 
-              fontWeight: 'bold', 
-              textDecoration: 'none' 
-            }} 
-            onClick={() => setIsOpen(false)}
-          >
-            பதிவு செய்ய
-          </Link>
+          {links.map((link) => (
+            <Link
+              key={`${link.href}:${link.label}`}
+              href={link.href}
+              role="menuitem"
+              aria-current={pathname === link.href ? 'page' : undefined}
+              className={`${styles.mobileLink} ${
+                pathname === link.href ? styles.mobileLinkActive : ''
+              }`}
+              onClick={() => setIsOpen(false)}
+            >
+              {link.label}
+            </Link>
+          ))}
+
+          {isAuthenticated ? (
+            <button
+              type="button"
+              role="menuitem"
+              className={styles.mobileLogout}
+              onClick={handleLogout}
+            >
+              Logout
+            </button>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                role="menuitem"
+                aria-current={pathname === '/login' ? 'page' : undefined}
+                className={`${styles.mobileLink} ${
+                  pathname === '/login' ? styles.mobileLinkActive : ''
+                }`}
+                onClick={() => setIsOpen(false)}
+              >
+                Login
+              </Link>
+              <Link
+                href="/register"
+                role="menuitem"
+                className={styles.mobileBtnGold}
+                onClick={() => setIsOpen(false)}
+              >
+                Register
+              </Link>
+            </>
+          )}
         </div>
       )}
     </div>
