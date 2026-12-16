@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/use-auth';
+import { NotificationBell } from '@/components/NotificationBell';
 import styles from './nav.module.css';
 
 const PUBLIC_LINKS = [
@@ -50,13 +51,16 @@ export function DesktopNav() {
       ))}
 
       {isAuthenticated ? (
-        <button
-          type="button"
-          className={styles.navLogout}
-          onClick={handleLogout}
-        >
-          Logout
-        </button>
+        <>
+          <NotificationBell />
+          <button
+            type="button"
+            className={styles.navLogout}
+            onClick={handleLogout}
+          >
+            Logout
+          </button>
+        </>
       ) : (
         <>
           <Link
