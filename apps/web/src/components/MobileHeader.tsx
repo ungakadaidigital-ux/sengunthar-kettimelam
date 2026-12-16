@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/use-auth';
+import { NotificationBell } from '@/components/NotificationBell';
 import styles from './nav.module.css';
 
 const PUBLIC_LINKS = [
@@ -72,14 +73,19 @@ export function MobileHeader() {
           ))}
 
           {isAuthenticated ? (
-            <button
-              type="button"
-              role="menuitem"
-              className={styles.mobileLogout}
-              onClick={handleLogout}
-            >
-              Logout
-            </button>
+            <>
+              <div className={styles.mobileBell}>
+                <NotificationBell />
+              </div>
+              <button
+                type="button"
+                role="menuitem"
+                className={styles.mobileLogout}
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </>
           ) : (
             <>
               <Link
