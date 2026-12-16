@@ -4,13 +4,14 @@ export function setApiAccessToken(token: string | null) {
   setAuthToken(token);
 }
 
+const PUBLIC_PATHS = ['/login', '/register', '/'];
+
 export async function apiFetch<T>(
   path: string,
   init: RequestInit = {},
 ): Promise<T> {
   const headers = new Headers(init.headers);
 
-  // FormData-ஆக இருந்தால் Content-Type-ஐ நாம் அமைக்கக் கூடாது
   if (!(init.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
   }
@@ -24,6 +25,20 @@ export async function apiFetch<T>(
     ...init,
     headers,
   });
+
+  if (res.status === 401) {
+    setAuthToken(null);
+    if (typeof window !== 'undefined') {
+      const current = window.location.pathname;
+      const isPublic = PUBLIC_PATHS.some(
+        (p) => current === p || current.startsWith(`${p}/`),
+      );
+      if (!isPublic) {
+        window.location.href = '/login';
+      }
+    }
+    throw new Error('Session expired. Please login again.');
+  }
 
   if (!res.ok) {
     const error = await res
