@@ -130,14 +130,16 @@
   color: #fff;
 }
 
+/* Logo watermark — replaces the old "கெ" text mark */
 .panelMark {
   position: absolute;
   right: 18px;
   top: -12px;
-  color: rgba(232, 201, 106, 0.28);
-  font-size: 112px;
-  font-weight: 700;
-  line-height: 1;
+  width: 200px;
+  height: 200px;
+  object-fit: contain;
+  opacity: 0.16;
+  filter: brightness(0) invert(1);
   pointer-events: none;
 }
 
