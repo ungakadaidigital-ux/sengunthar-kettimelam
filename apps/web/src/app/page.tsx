@@ -51,6 +51,36 @@ const DISTRICTS = [
   'தென்காசி',
 ];
 
+const NAKSHATRAMS = [
+  'அஸ்வினி',
+  'பரணி',
+  'கார்த்திகை',
+  'ரோகிணி',
+  'மிருகசீரிஷம்',
+  'திருவாதிரை',
+  'புனர்பூசம்',
+  'பூசம்',
+  'ஆயில்யம்',
+  'மகம்',
+  'பூரம்',
+  'உத்திரம்',
+  'ஹஸ்தம்',
+  'சித்திரை',
+  'சுவாதி',
+  'விசாகம்',
+  'அனுஷம்',
+  'கேட்டை',
+  'மூலம்',
+  'பூராடம்',
+  'உத்திராடம்',
+  'திருவோணம்',
+  'அவிட்டம்',
+  'சதயம்',
+  'பூரட்டாதி',
+  'உத்திரட்டாதி',
+  'ரேவதி',
+];
+
 const AGE_GROUPS = [
   { label: '21 - 25', min: 21, max: 25 },
   { label: '26 - 30', min: 26, max: 30 },
@@ -84,8 +114,8 @@ type LoadStatus = 'idle' | 'loading' | 'ready' | 'empty' | 'error';
 type SearchFilters = {
   gender: string;
   ageGroup: string;
+  nakshatram: string;
   district: string;
-  education: string;
 };
 
 function ProfileCard({ profile }: { profile: SearchProfile }) {
@@ -140,8 +170,8 @@ export default function HomePage() {
   const [filters, setFilters] = useState<SearchFilters>({
     gender: '',
     ageGroup: '',
+    nakshatram: '',
     district: '',
-    education: '',
   });
 
   const [searchStatus, setSearchStatus] = useState<LoadStatus>('idle');
@@ -192,8 +222,8 @@ export default function HomePage() {
       if (filters.district) {
         params.set('location', filters.district);
       }
-      if (filters.education.trim()) {
-        params.set('education', filters.education.trim());
+      if (filters.nakshatram) {
+        params.set('nakshatram', filters.nakshatram);
       }
 
       const age = AGE_GROUPS.find((group) => group.label === filters.ageGroup);
@@ -323,8 +353,8 @@ export default function HomePage() {
               உங்களுக்கான வரனைக் கண்டறியுங்கள்
             </h2>
             <p className={styles.sectionCopy}>
-              மணமகன் அல்லது மணமகள், வயது, மாவட்டம் மற்றும் படிப்பைக்
-              கொண்டு தேடுங்கள்.
+              மணமகன் அல்லது மணமகள், வயது, நட்சத்திரம் மற்றும்
+              மாவட்டத்தைக் கொண்டு தேடுங்கள்.
             </p>
           </div>
 
@@ -375,6 +405,28 @@ export default function HomePage() {
             </div>
 
             <div className={styles.field}>
+              <label htmlFor="search-nakshatram" className={styles.label}>
+                நட்சத்திரம்
+              </label>
+              <select
+                id="search-nakshatram"
+                name="nakshatram"
+                className={styles.select}
+                value={filters.nakshatram}
+                onChange={(event) =>
+                  updateFilter('nakshatram', event.target.value)
+                }
+              >
+                <option value="">அனைத்து நட்சத்திரம்</option>
+                {NAKSHATRAMS.map((nakshatram) => (
+                  <option key={nakshatram} value={nakshatram}>
+                    {nakshatram}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className={styles.field}>
               <label htmlFor="search-district" className={styles.label}>
                 மாவட்டம்
               </label>
@@ -394,23 +446,6 @@ export default function HomePage() {
                   </option>
                 ))}
               </select>
-            </div>
-
-            <div className={styles.field}>
-              <label htmlFor="search-education" className={styles.label}>
-                படிப்பு
-              </label>
-              <input
-                id="search-education"
-                name="education"
-                type="text"
-                className={styles.input}
-                placeholder="உ.ம். B.E, MBA"
-                value={filters.education}
-                onChange={(event) =>
-                  updateFilter('education', event.target.value)
-                }
-              />
             </div>
 
             <div className={styles.searchAction}>
