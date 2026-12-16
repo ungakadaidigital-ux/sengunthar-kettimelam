@@ -90,9 +90,12 @@ export default function RegisterPage() {
     <div className={styles.page}>
       <div className={styles.shell}>
         <aside className={styles.aside} aria-label="செங்குந்தர் கெட்டிமேளம்">
-          <div className={styles.asideMark} aria-hidden="true">
-            கெ
-          </div>
+          <img
+            src="/logo.png"
+            alt=""
+            aria-hidden="true"
+            className={styles.asideMark}
+          />
           <p className={styles.asideLabel}>செங்குந்தர் சமூகம்</p>
           <h2 className={styles.asideTitle}>
             அன்புடை நெஞ்சம் கலந்திடும் தளம்
@@ -101,14 +104,14 @@ export default function RegisterPage() {
             உங்கள் வாழ்க்கைத் துணையை இங்கே கண்டறியுங்கள்.
           </p>
 
-          <ul className={styles.asideList}>
-            <li className={styles.asideListItem}>
+          <ul className={styles.asList}>
+            <li className={styles.asListItem}>
               கைபேசி OTP மூலம் எளிய பதிவு
             </li>
-            <li className={styles.asideListItem}>
+            <li className={styles.asListItem}>
               தமிழ் மொழியில் தெளிவான வழிகாட்டல்
             </li>
-            <li className={styles.asideListItem}>
+            <li className={styles.asListItem}>
               தனியுரிமை மதிக்கப்படும் சுயவிவரப் பார்வை
             </li>
           </ul>
