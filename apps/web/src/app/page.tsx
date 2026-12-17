@@ -211,6 +211,25 @@ export default function HomePage() {
                 வரன்களைத் தேடுங்கள்
               </Link>
             </div>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                marginTop: '16px',
+                padding: '8px 14px',
+                background: '#FFF7DC',
+                border: '1px solid #E8C96A',
+                borderRadius: '999px',
+                color: '#6B4E00',
+                fontSize: '13px',
+                fontWeight: 700,
+                lineHeight: 1.2,
+              }}
+            >
+              <span aria-hidden="true">💐</span>
+              பெண்களுக்கு அனைத்தும் இலவசம்
+            </div>
             <p className={styles.heroNote}>
               கைபேசி OTP மூலம் பாதுகாப்பான உள்நுழைவு
             </p>
