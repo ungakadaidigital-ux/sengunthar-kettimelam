@@ -1,21 +1,10 @@
 import '@kettimelam/ui/styles.css';
 import type { Metadata } from 'next';
-import { Noto_Sans_Tamil, Inter } from 'next/font/google';
+import { tamilFont, interFont } from '../lib/fonts';
 import Link from 'next/link';
 import { MobileHeader } from '@/components/MobileHeader';
 import { DesktopNav } from '@/components/DesktopNav';
 import { BrandHeader } from '@/components/BrandHeader';
-
-const tamilFont = Noto_Sans_Tamil({
-  subsets: ['tamil'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-tamil',
-});
-
-const interFont = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-});
 
 export const metadata: Metadata = {
   title: 'Sengunthar Kettimelam | செங்குந்தர் கெட்டிமேளம்',
