@@ -5,7 +5,12 @@ import {
   Logger,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateProfileDto, SearchProfileDto, UpdatePreferenceDto } from './dto';
+import {
+  CreateProfileDto,
+  SearchProfileDto,
+  UpdatePreferenceDto,
+  UpdateProfileDto,
+} from './dto';
 import { PlanInterval, Prisma, SubscriptionStatus } from '@prisma/client';
 
 const WOMEN_FREE_PLAN_NAME = 'WOMEN_FREE';
@@ -47,6 +52,9 @@ export class ProfilesService {
           maritalStatus: dto.maritalStatus,
           highestEducation: dto.highestEducation,
           occupation: dto.occupation,
+          workLocation: dto.workLocation,
+          city: dto.city,
+          state: dto.state,
           aboutMe: dto.aboutMe,
         },
       });
@@ -69,6 +77,31 @@ export class ProfilesService {
       }
 
       return profile;
+    });
+  }
+
+  async updateProfile(userId: string, dto: UpdateProfileDto) {
+    const existing = await this.prisma.matrimonyProfile.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+    if (!existing) throw new NotFoundException('Profile not found');
+
+    return this.prisma.matrimonyProfile.update({
+      where: { userId },
+      data: {
+        fullName: dto.fullName,
+        gender: dto.gender,
+        dob: dto.dob ? new Date(dto.dob) : undefined,
+        heightCm: dto.heightCm,
+        maritalStatus: dto.maritalStatus,
+        highestEducation: dto.highestEducation,
+        occupation: dto.occupation,
+        workLocation: dto.workLocation,
+        city: dto.city,
+        state: dto.state,
+        aboutMe: dto.aboutMe,
+      },
     });
   }
 
@@ -228,15 +261,6 @@ export class ProfilesService {
   // Premium helpers
   // ---------------------------------------------------------------------
 
-  /**
-   * Returns true if the user has an ACTIVE subscription.
-   * A subscription with `currentPeriodEnd: null` counts as ACTIVE —
-   * this is how permanent women-free subscriptions are stored.
-   *
-   * Also performs a lazy backfill: if the user has no subscription
-   * and their profile is FEMALE, grants the permanent free subscription.
-   * This covers women who registered before this feature was added.
-   */
   private async hasActiveSubscription(userId: string): Promise<boolean> {
     const sub = await this.prisma.subscription.findFirst({
       where: {
@@ -251,7 +275,6 @@ export class ProfilesService {
     });
     if (sub) return true;
 
-    // Lazy backfill for existing female users.
     const profile = await this.prisma.matrimonyProfile.findUnique({
       where: { userId },
       select: { gender: true },
@@ -272,12 +295,6 @@ export class ProfilesService {
     return false;
   }
 
-  /**
-   * Ensures the WOMEN_FREE plan exists and creates a permanent
-   * ACTIVE subscription for the given user.
-   * Safe to call multiple times — idempotent on plan, guarded by
-   * findFirst on subscription.
-   */
   private async grantWomenFreeSubscription(
     userId: string,
     tx?: Prisma.TransactionClient,
