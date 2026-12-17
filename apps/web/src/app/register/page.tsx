@@ -104,14 +104,14 @@ export default function RegisterPage() {
             உங்கள் வாழ்க்கைத் துணையை இங்கே கண்டறியுங்கள்.
           </p>
 
-          <ul className={styles.asList}>
-            <li className={styles.asListItem}>
+          <ul className={styles.asideList}>
+            <li className={styles.asideListItem}>
               கைபேசி OTP மூலம் எளிய பதிவு
             </li>
-            <li className={styles.asListItem}>
+            <li className={styles.asideListItem}>
               தமிழ் மொழியில் தெளிவான வழிகாட்டல்
             </li>
-            <li className={styles.asListItem}>
+            <li className={styles.asideListItem}>
               தனியுரிமை மதிக்கப்படும் சுயவிவரப் பார்வை
             </li>
           </ul>
@@ -130,6 +130,39 @@ export default function RegisterPage() {
               உங்கள் கைபேசி எண்ணை உள்ளிட்டு, OTP மூலம் கணக்கை
               உருவாக்குங்கள்.
             </p>
+
+            <div
+              style={{
+                padding: '14px 18px',
+                margin: '20px 0 0',
+                background: '#FFF7DC',
+                border: '1px solid #E8C96A',
+                borderRadius: '12px',
+                textAlign: 'center',
+              }}
+            >
+              <strong
+                style={{
+                  color: '#6B4E00',
+                  fontSize: '15px',
+                  display: 'block',
+                  marginBottom: '4px',
+                }}
+              >
+                🎉 பெண் பயனர்களுக்கு 100% இலவசம்
+              </strong>
+              <span
+                style={{
+                  color: '#6B4E00',
+                  fontSize: '13px',
+                  lineHeight: '1.5',
+                  display: 'block',
+                }}
+              >
+                பதிவு, தேடல், விருப்பங்கள், அரட்டை — அனைத்தும்
+                கட்டணமில்லாமல்
+              </span>
+            </div>
 
             <div className={styles.steps} aria-hidden="true">
               <span
