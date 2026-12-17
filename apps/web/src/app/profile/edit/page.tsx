@@ -13,6 +13,7 @@ export default function EditProfilePage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isExisting, setIsExisting] = useState(false);
   const [message, setMessage] = useState('');
 
   const [form, setForm] = useState({
@@ -27,7 +28,6 @@ export default function EditProfilePage() {
     aboutMe: '',
   });
 
-  // ஏற்கனவே சுயவிவரம் இருந்தால் அதை லோடு செய்
   useEffect(() => {
     api
       .get<any>('/profiles/me')
@@ -46,10 +46,11 @@ export default function EditProfilePage() {
             workLocation: res.workLocation || '',
             aboutMe: res.aboutMe || '',
           });
+          setIsExisting(true);
         }
       })
       .catch(() => {
-        // சுயவிவரம் இல்லைனா புதிதாக உருவாக்கலாம்
+        setIsExisting(false);
       })
       .finally(() => setIsLoading(false));
   }, []);
@@ -69,7 +70,11 @@ export default function EditProfilePage() {
         dob: new Date(form.dob).toISOString(),
       };
 
-      await api.post('/profiles', payload);
+      if (isExisting) {
+        await api.patch('/profiles', payload);
+      } else {
+        await api.post('/profiles', payload);
+      }
 
       setMessage('சுயவிவரம் வெற்றிகரமாகச் சேமிக்கப்பட்டது!');
       setTimeout(() => router.push('/profile'), 2000);
