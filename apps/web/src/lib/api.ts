@@ -4,6 +4,16 @@ export function setApiAccessToken(token: string | null) {
   setAuthToken(token);
 }
 
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
 const PUBLIC_PATHS = ['/login', '/register', '/'];
 
 export async function apiFetch<T>(
@@ -37,15 +47,14 @@ export async function apiFetch<T>(
         window.location.href = '/login';
       }
     }
-    throw new Error('Session expired. Please login again.');
+    throw new ApiError('Session expired. Please login again.', 401);
   }
 
   if (!res.ok) {
-    const error = await res
-      .json()
-      .catch(() => ({ message: 'Request failed' }));
-    throw new Error(error.message || 'API Error');
+    const error = await res.json().catch(() => ({ message: 'Request failed' }));
+    throw new ApiError(error.message || 'API Error', res.status);
   }
+
   return res.json();
 }
 
