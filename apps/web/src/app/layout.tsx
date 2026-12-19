@@ -1,14 +1,15 @@
 import '@kettimelam/ui/styles.css';
 import type { Metadata } from 'next';
-import { tamilFont, interFont } from '../lib/fonts';
 import Link from 'next/link';
+import { tamilFont, interFont } from '../lib/fonts';
 import { MobileHeader } from '@/components/MobileHeader';
 import { DesktopNav } from '@/components/DesktopNav';
 import { BrandHeader } from '@/components/BrandHeader';
 
 export const metadata: Metadata = {
-  title: 'Sengunthar Kettimelam | செங்குந்தர் கெட்டிமேளம்',
-  description: 'Find your perfect match within the Sengunthar community.',
+  title: 'செங்குந்தர் கெட்டிமேளம் — தமிழ் திருமணத் தளம்',
+  description:
+    'செங்குந்தர் சமூகத்திற்கான தமிழ் திருமணத் தளம். சமூக நம்பிக்கையுடன் உங்கள் வாழ்க்கைத் துணையைத் தேடுங்கள். பெண்களுக்கு அனைத்தும் இலவசம்.',
 };
 
 export default function RootLayout({
@@ -41,8 +42,8 @@ export default function RootLayout({
           }}
         >
           <p style={{ margin: 0, fontSize: '14px' }}>
-            © {new Date().getFullYear()} Sengunthar Kettimelam. All rights
-            reserved.
+            © {new Date().getFullYear()} செங்குந்தர் கெட்டிமேளம். அனைத்து
+            உரிமைகளும் பாதுகாக்கப்பட்டவை.
           </p>
         </footer>
       </body>
@@ -82,7 +83,7 @@ function Header() {
         >
           <img
             src="/logo.png"
-            alt="Sengunthar Kettimelam Logo"
+            alt="செங்குந்தர் கெட்டிமேளம் லோகோ"
             style={{
               width: '60px',
               height: '60px',
@@ -90,8 +91,14 @@ function Header() {
               flexShrink: 0,
             }}
           />
-          <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-            <h1
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              minWidth: 0,
+            }}
+          >
+            <div
               style={{
                 margin: 0,
                 fontSize: 'clamp(14px, 3.5vw, 22px)',
@@ -103,7 +110,7 @@ function Header() {
               }}
             >
               Sengunthar Kettimelam
-            </h1>
+            </div>
           </div>
         </Link>
 
