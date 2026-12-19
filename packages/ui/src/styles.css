@@ -116,7 +116,7 @@ body {
   font-family: var(--font-body);
   background-color: var(--bg);
   color: var(--text);
-  overflow-x: hidden; /* Existing horizontal-scroll guard — preserved */
+  overflow-x: hidden;
 }
 
 body {
@@ -138,9 +138,9 @@ h4 {
 }
 
 .container {
-  max-width: 1200px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 0 16px;
+  padding-inline: clamp(16px, 4vw, 24px);
   width: 100%;
 }
 
@@ -173,6 +173,12 @@ h4 {
 .skip-link:focus {
   left: var(--space-4);
   top: var(--space-4);
+}
+
+@media (max-width: 767px) {
+  .hide-on-mobile {
+    display: none;
+  }
 }
 
 /* Global focus-visible styles */
@@ -254,7 +260,7 @@ textarea:focus-visible,
   font-weight: 500;
 }
 
-/* Hero Section — existing rules preserved */
+/* Hero Section */
 .hero-section {
   display: flex;
   flex-wrap: wrap;
@@ -266,7 +272,7 @@ textarea:focus-visible,
 
 .hero-content {
   flex: 1 1 500px;
-  min-width: 0; /* Fixes text overflow */
+  min-width: 0;
 }
 
 .hero-image-container {
@@ -275,7 +281,7 @@ textarea:focus-visible,
   justify-content: center;
 }
 
-/* Search Form — existing rules preserved */
+/* Search Form */
 .search-form {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -295,7 +301,7 @@ textarea:focus-visible,
   outline: none;
   font-family: inherit;
   font-size: 14px;
-  text-overflow: ellipsis; /* Fixes truncation */
+  text-overflow: ellipsis;
 }
 
 .search-form select:focus-visible,
@@ -304,7 +310,7 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
-/* Buttons — existing base rules preserved */
+/* Buttons */
 .sg-btn {
   display: inline-flex;
   align-items: center;
@@ -402,7 +408,7 @@ textarea:focus-visible,
   }
 }
 
-/* Cards — existing base rules preserved */
+/* Cards */
 .sg-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -445,7 +451,7 @@ textarea:focus-visible,
   padding: 24px;
 }
 
-/* Inputs — existing class names preserved */
+/* Inputs */
 .sg-input {
   padding: 12px;
   border: 1px solid var(--border);
@@ -516,12 +522,12 @@ textarea:focus-visible,
   color: var(--text);
 }
 
-/* Default Desktop View: hide mobile menu */
+/* Default Desktop View */
 .mobile-nav-container {
   display: none;
 }
 
-/* Responsive foundation — tablet and desktop gutters */
+/* Responsive foundation */
 @media (min-width: 768px) {
   :root {
     --text-display: 40px;
@@ -530,21 +536,9 @@ textarea:focus-visible,
     --text-h3: 24px;
     --text-h4: 20px;
   }
-
-  .container {
-    padding-left: var(--space-6);
-    padding-right: var(--space-6);
-  }
 }
 
-@media (min-width: 1024px) {
-  .container {
-    padding-left: var(--space-8);
-    padding-right: var(--space-8);
-  }
-}
-
-/* Existing mobile rules — preserved and extended */
+/* Existing mobile rules */
 @media (max-width: 768px) {
   .desktop-nav {
     display: none !important;
