@@ -16,7 +16,7 @@ const AUTH_LINKS = [
   { href: '/matches', label: 'தேடல்' },
   { href: '/interests', label: 'விருப்பங்கள்' },
   { href: '/chat', label: 'செய்திகள்' },
-  { href: '/profile', label: 'Profile' },
+  { href: '/profile', label: 'சுயவிவரம்' },
 ];
 
 export function DesktopNav() {
@@ -58,7 +58,7 @@ export function DesktopNav() {
             className={styles.navLogout}
             onClick={handleLogout}
           >
-            Logout
+            வெளியேறு
           </button>
         </>
       ) : (
@@ -70,10 +70,10 @@ export function DesktopNav() {
               pathname === '/login' ? styles.navLinkActive : ''
             }`}
           >
-            Login
+            உள்நுழை
           </Link>
           <Link href="/register" className={styles.navBtnGold}>
-            Register
+            பதிவு செய்
           </Link>
         </>
       )}
