@@ -38,12 +38,14 @@ export default function RegisterPage() {
     try {
       await api.post('/auth/otp/request', { phone });
       setStep('otp');
-      setSuccess('OTP அனுப்பப்பட்டது. 6 இலக்கக் குறியீட்டை உள்ளிடுங்கள்.');
+      setSuccess(
+        'உங்கள் கைபேசிக்கு 6 இலக்கக் குறியீடு அனுப்பப்பட்டது. அதை உள்ளிடுங்கள்.',
+      );
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : 'OTP அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+          : 'குறியீட்டை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
       );
     } finally {
       setIsSending(false);
@@ -55,7 +57,7 @@ export default function RegisterPage() {
     setError('');
 
     if (!/^\d{6}$/.test(otp.trim())) {
-      setError('6 இலக்க OTP-ஐ மட்டும் உள்ளிடுங்கள்.');
+      setError('6 இலக்கக் குறியீட்டை மட்டும் உள்ளிடுங்கள்.');
       return;
     }
 
@@ -125,7 +127,7 @@ export default function RegisterPage() {
             </div>
 
             <p className={styles.eyebrow}>புதிய தொடக்கம்</p>
-            <h1 className={styles.title}>புதிய கணக்கை உருவாக்கு</h1>
+            <h1 className={styles.title}>புதிய கணக்கை உருவாக்குங்கள்</h1>
             <p className={styles.subtitle}>
               உங்கள் கைபேசி எண்ணை உள்ளிட்டு, OTP மூலம் கணக்கை
               உருவாக்குங்கள்.
@@ -236,7 +238,7 @@ export default function RegisterPage() {
                         அனுப்புகிறது...
                       </>
                     ) : (
-                      'OTP அனுப்பு'
+                      'குறியீட்டை அனுப்புங்கள்'
                     )}
                   </Button>
                 </div>
@@ -245,7 +247,7 @@ export default function RegisterPage() {
               <form className={styles.form} onSubmit={handleRegister}>
                 <div className={styles.field}>
                   <label htmlFor="register-otp" className={styles.label}>
-                    6 இலக்க OTP
+                    6 இலக்கக் குறியீடு
                   </label>
                   <Input
                     id="register-otp"
@@ -291,7 +293,7 @@ export default function RegisterPage() {
                         பதிவு செய்கிறது...
                       </>
                     ) : (
-                      'சரிபார்த்து பதிவு செய்'
+                      'சரிபார்த்து பதிவு செய்யுங்கள்'
                     )}
                   </Button>
 
@@ -303,7 +305,7 @@ export default function RegisterPage() {
                     onClick={changePhone}
                     disabled={isRegistering}
                   >
-                    கைபேசி எண்ணை மாற்று
+                    கைபேசி எண்ணை மாற்றுங்கள்
                   </Button>
                 </div>
               </form>
@@ -312,7 +314,7 @@ export default function RegisterPage() {
             <p className={styles.footer}>
               ஏற்கனவே கணக்கு உள்ளதா?{' '}
               <Link href="/login" className={styles.link}>
-                உள்நுழைய
+                உள்நுழையுங்கள்
               </Link>
             </p>
           </CardBody>
