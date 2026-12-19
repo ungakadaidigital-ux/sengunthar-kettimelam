@@ -76,7 +76,7 @@ export default function MatchesPage() {
               display: 'block',
             }}
           >
-            இருப்பிடம்
+            மாவட்டம் / நகரம்
           </label>
           <input
             id="search-location"
@@ -219,12 +219,11 @@ export default function MatchesPage() {
             onClick={handleSearch}
             disabled={isLoading}
           >
-            {isLoading ? 'தேடுகிறது...' : 'தேடு'}
+            {isLoading ? 'தேடுகிறது...' : 'தேடுங்கள்'}
           </button>
         </div>
       </div>
 
-      {/* Datalists for suggestions — pick one from list or type freely */}
       <datalist id="location-options">
         {TAMIL_DISTRICTS.map((d) => (
           <option key={d} value={d} />
@@ -241,7 +240,6 @@ export default function MatchesPage() {
         ))}
       </datalist>
 
-      {/* Profile Grid */}
       <div
         style={{
           display: 'grid',
@@ -258,7 +256,7 @@ export default function MatchesPage() {
               padding: '40px',
             }}
           >
-            வரன்களைத் தேட மேலே உள்ள விவரங்களை நிரப்பி &apos;தேடு&apos;
+            வரன்களைத் தேட மேலே உள்ள விவரங்களை நிரப்பி &apos;தேடுங்கள்&apos;
             பொத்தானை அழுத்துங்கள்.
           </p>
         )}
