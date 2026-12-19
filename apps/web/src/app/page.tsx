@@ -10,18 +10,8 @@ import {
 import Link from 'next/link';
 import { Button, Card, CardBody } from '@kettimelam/ui';
 import { api } from '@/lib/api';
+import { TAMIL_DISTRICTS } from '@/lib/form-suggestions';
 import styles from './page.module.css';
-
-const DISTRICTS = [
-  'அரியலூர்', 'சென்னை', 'கோயம்புத்தூர்', 'கடலூர்', 'தர்மபுரி',
-  'திண்டுக்கல்', 'ஈரோடு', 'கன்னியாகுமரி', 'கரூர்', 'கிருஷ்ணகிரி',
-  'மதுரை', 'நாகப்பட்டினம்', 'நாமக்கல்', 'நீலகிரி', 'பெரம்பலூர்',
-  'புதுக்கோட்டை', 'ராமநாதபுரம்', 'சேலம்', 'சிவகங்கை', 'தஞ்சாவூர்',
-  'தேனி', 'தூத்துக்குடி', 'திருச்சி', 'திருவள்ளூர்', 'திருவாரூர்',
-  'திருப்பூர்', 'திருநெல்வேலி', 'திருப்பத்தூர்', 'வேலூர்', 'விழுப்புரம்',
-  'விருதுநகர்', 'செங்கல்பட்டு', 'ராணிப்பேட்டை', 'மயிலாடுதுறை',
-  'கள்ளக்குறிச்சி', 'தென்காசி',
-];
 
 const AGE_GROUPS = [
   { label: '21 - 25', min: 21, max: 25 },
@@ -195,7 +185,10 @@ export default function HomePage() {
             <p className={styles.eyebrow}>
               செங்குந்தர் சமூகத்திற்கான திருமணத் தளம்
             </p>
-            <h1 className={styles.title}>
+            <h1
+              className={styles.title}
+              aria-label="செங்குந்தர் கெட்டிமேளம்"
+            >
               செங்குந்தர்
               <span className={styles.titleAccent}>கெட்டிமேளம்</span>
             </h1>
@@ -251,8 +244,11 @@ export default function HomePage() {
                 <li className={styles.trustItem}>
                   <span className={styles.trustNumber}>01</span>
                   <div>
-                    <strong className={styles.trustTitle}>சுயவிவரச் சரிபார்ப்பு</strong>
-                    <p className={styles.trustCopy}>நிர்வாகக் குழு சரிபார்ப்பு நடைமுறை.</p>
+                    <strong className={styles.trustTitle}>சுயவிவர மதிப்பாய்வு</strong>
+                    <p className={styles.trustCopy}>
+                      சுயவிவரங்கள் நிர்வாகக் குழுவால் மதிப்பாய்வு
+                      செய்யப்படுகின்றன.
+                    </p>
                   </div>
                 </li>
                 <li className={styles.trustItem}>
@@ -344,7 +340,7 @@ export default function HomePage() {
                 onChange={(e) => updateFilter('district', e.target.value)}
               >
                 <option value="">அனைத்து மாவட்டங்கள்</option>
-                {DISTRICTS.map((district) => (
+                {TAMIL_DISTRICTS.map((district) => (
                   <option key={district} value={district}>
                     {district}
                   </option>
@@ -381,7 +377,7 @@ export default function HomePage() {
                     தேடுகிறது...
                   </>
                 ) : (
-                  'வரன் தேடு'
+                  'வரன் தேடுங்கள்'
                 )}
               </Button>
               <p className={styles.searchHint}>
@@ -471,13 +467,10 @@ export default function HomePage() {
       >
         <div className="container">
           <div className={styles.sectionHead}>
-            <p className={styles.kicker}>சமீபத்திய வரன்கள்</p>
+            <p className={styles.kicker}>சமீபத்தில் இணைந்தவர்கள்</p>
             <h2 id="new-profiles-title" className={styles.sectionTitle}>
               புதிய வரன்கள்
             </h2>
-            <p className={styles.sectionCopy}>
-              API-இல் இருந்து நேரடியாகப் பெறப்படும் சமீபத்திய சுயவிவரங்கள்.
-            </p>
           </div>
 
           {featuredStatus === 'loading' ? (
@@ -532,44 +525,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className={styles.trustSection} aria-labelledby="trust-title">
-        <div className="container">
-          <div className={styles.sectionHead}>
-            <p className={styles.kicker}>நம்பிக்கை</p>
-            <h2 id="trust-title" className={styles.sectionTitle}>
-              சமூகத்தின் நம்பிக்கையுடன் கட்டப்பட்ட தளம்
-            </h2>
-          </div>
-
-          <div className={styles.trustGrid}>
-            <article className={styles.trustCard}>
-              <span className={styles.trustIndex}>01</span>
-              <h3 className={styles.trustCardTitle}>சுயவிவரச் சரிபார்ப்பு</h3>
-              <p className={styles.trustCardText}>
-                சுயவிவரங்கள் நிர்வாகக் குழு சரிபார்ப்பு நடைமுறையின்
-                கீழ் மதிப்பாய்வு செய்யப்படுகின்றன.
-              </p>
-            </article>
-            <article className={styles.trustCard}>
-              <span className={styles.trustIndex}>02</span>
-              <h3 className={styles.trustCardTitle}>புகைப்படத் தனியுரிமை</h3>
-              <p className={styles.trustCardText}>
-                புகைப்படங்கள் மற்றும் தனிப்பட்ட தகவல்கள் உங்கள்
-                தனியுரிமை அமைப்புகளின்படி காட்டப்படுகின்றன.
-              </p>
-            </article>
-            <article className={styles.trustCard}>
-              <span className={styles.trustIndex}>03</span>
-              <h3 className={styles.trustCardTitle}>தமிழ் மொழி ஆதரவு</h3>
-              <p className={styles.trustCardText}>
-                தேடல், பதிவு மற்றும் உள்நுழைவு ஆகியவை தமிழில்
-                எளிமையாக வழிநடத்தப்படுகின்றன.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
       <section className={styles.closing} aria-labelledby="closing-title">
         <div className="container">
           <div className={styles.closingCard}>
@@ -583,10 +538,10 @@ export default function HomePage() {
             </p>
             <div className={styles.closingActions}>
               <Link href="/register" className={styles.primaryAction}>
-                பதிவு செய்ய
+                பதிவு செய்யுங்கள்
               </Link>
               <Link href="/login" className={styles.secondaryAction}>
-                உள்நுழைய
+                உள்நுழையுங்கள்
               </Link>
             </div>
           </div>
