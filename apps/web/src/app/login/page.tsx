@@ -38,12 +38,14 @@ export default function LoginPage() {
     try {
       await api.post('/auth/otp/request', { phone });
       setStep('otp');
-      setSuccess('OTP அனுப்பப்பட்டது. 6 இலக்கக் குறியீட்டை உள்ளிடுங்கள்.');
+      setSuccess(
+        'உங்கள் கைபேசிக்கு 6 இலக்கக் குறியீடு அனுப்பப்பட்டது. அதை உள்ளிடுங்கள்.',
+      );
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : 'OTP அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+          : 'குறியீட்டை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
       );
     } finally {
       setIsSending(false);
@@ -55,7 +57,7 @@ export default function LoginPage() {
     setError('');
 
     if (!/^\d{6}$/.test(otp.trim())) {
-      setError('6 இலக்க OTP-ஐ மட்டும் உள்ளிடுங்கள்.');
+      setError('6 இலக்கக் குறியீட்டை மட்டும் உள்ளிடுங்கள்.');
       return;
     }
 
@@ -73,7 +75,7 @@ export default function LoginPage() {
       setError(
         err instanceof Error
           ? err.message
-          : 'OTP சரிபார்ப்பு தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.',
+          : 'குறியீடு சரிபார்ப்பு தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.',
       );
     } finally {
       setIsVerifying(false);
@@ -132,6 +134,21 @@ export default function LoginPage() {
               உங்கள் கைபேசி எண்ணை உள்ளிட்டு, OTP மூலம் பாதுகாப்பாக
               உள்நுழையுங்கள்.
             </p>
+
+            <div
+              style={{
+                padding: '12px 16px',
+                margin: '18px 0 0',
+                background: '#FFF7DC',
+                border: '1px solid #E8C96A',
+                borderRadius: '10px',
+                textAlign: 'center',
+              }}
+            >
+              <strong style={{ color: '#6B4E00', fontSize: '14px' }}>
+                🎉 பெண் பயனர்களுக்கு அனைத்தும் இலவசம்
+              </strong>
+            </div>
 
             <div className={styles.steps} aria-hidden="true">
               <span
@@ -203,7 +220,7 @@ export default function LoginPage() {
                         அனுப்புகிறது...
                       </>
                     ) : (
-                      'OTP அனுப்பு'
+                      'குறியீட்டை அனுப்புங்கள்'
                     )}
                   </Button>
                 </div>
@@ -212,7 +229,7 @@ export default function LoginPage() {
               <form className={styles.form} onSubmit={handleVerify}>
                 <div className={styles.field}>
                   <label htmlFor="login-otp" className={styles.label}>
-                    6 இலக்க OTP
+                    6 இலக்கக் குறியீடு
                   </label>
                   <Input
                     id="login-otp"
@@ -256,7 +273,7 @@ export default function LoginPage() {
                         சரிபார்க்கிறது...
                       </>
                     ) : (
-                      'சரிபார்த்து உள்நுழைய'
+                      'சரிபார்த்து உள்நுழையுங்கள்'
                     )}
                   </Button>
 
@@ -268,7 +285,7 @@ export default function LoginPage() {
                     onClick={changePhone}
                     disabled={isVerifying}
                   >
-                    கைபேசி எண்ணை மாற்று
+                    கைபேசி எண்ணை மாற்றுங்கள்
                   </Button>
                 </div>
               </form>
