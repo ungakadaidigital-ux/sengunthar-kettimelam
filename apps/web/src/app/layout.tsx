@@ -32,19 +32,21 @@ export default function RootLayout({
         <BrandHeader />
 
         <main style={{ minHeight: '80vh', flex: 1 }}>{children}</main>
+
         <footer
           style={{
             background: '#1F1410',
             color: 'white',
-            padding: '40px 24px',
-            textAlign: 'center',
+            padding: '40px 0',
             marginTop: 'auto',
           }}
         >
-          <p style={{ margin: 0, fontSize: '14px' }}>
-            © {new Date().getFullYear()} செங்குந்தர் கெட்டிமேளம். அனைத்து
-            உரிமைகளும் பாதுகாக்கப்பட்டவை.
-          </p>
+          <div className="container" style={{ textAlign: 'center' }}>
+            <p style={{ margin: 0, fontSize: '14px' }}>
+              © {new Date().getFullYear()} செங்குந்தர் கெட்டிமேளம். அனைத்து
+              உரிமைகளும் பாதுகாக்கப்பட்டவை.
+            </p>
+          </div>
         </footer>
       </body>
     </html>
@@ -85,8 +87,8 @@ function Header() {
             src="/logo.png"
             alt="செங்குந்தர் கெட்டிமேளம் லோகோ"
             style={{
-              width: '60px',
-              height: '60px',
+              width: 'clamp(44px, 12vw, 60px)',
+              height: 'clamp(44px, 12vw, 60px)',
               objectFit: 'contain',
               flexShrink: 0,
             }}
@@ -101,12 +103,27 @@ function Header() {
             <div
               style={{
                 margin: 0,
-                fontSize: 'clamp(14px, 3.5vw, 22px)',
+                fontSize: 'clamp(13px, 3.2vw, 20px)',
                 fontWeight: 'bold',
                 color: '#C9A227',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
+                lineHeight: 1.3,
+              }}
+            >
+              செங்குந்தர் கெட்டிமேளம்
+            </div>
+            <div
+              className="hide-on-mobile"
+              style={{
+                fontSize: 'clamp(10px, 2.2vw, 12px)',
+                color: 'rgba(255, 255, 255, 0.78)',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                lineHeight: 1.2,
+                marginTop: '2px',
               }}
             >
               Sengunthar Kettimelam
