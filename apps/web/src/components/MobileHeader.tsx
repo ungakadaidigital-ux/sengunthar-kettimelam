@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/use-auth';
@@ -17,7 +17,7 @@ const AUTH_LINKS = [
   { href: '/matches', label: 'தேடல்' },
   { href: '/interests', label: 'விருப்பங்கள்' },
   { href: '/chat', label: 'செய்திகள்' },
-  { href: '/profile', label: 'Profile' },
+  { href: '/profile', label: 'சுயவிவரம்' },
 ];
 
 export function MobileHeader() {
@@ -25,10 +25,40 @@ export function MobileHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const { isReady, isAuthenticated, logout } = useAuth();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setIsOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        buttonRef.current?.focus();
+      }
+    }
+
+    function handlePointerDown(event: PointerEvent) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('pointerdown', handlePointerDown);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, [isOpen]);
 
   function handleLogout() {
     logout();
@@ -39,8 +69,9 @@ export function MobileHeader() {
   const links = isAuthenticated ? AUTH_LINKS : PUBLIC_LINKS;
 
   return (
-    <div className={styles.mobileNavContainer}>
+    <div className={styles.mobileNavContainer} ref={containerRef}>
       <button
+        ref={buttonRef}
         type="button"
         className={styles.hamburgerBtn}
         aria-label="மெனு"
@@ -52,16 +83,11 @@ export function MobileHeader() {
       </button>
 
       {isOpen && isReady && (
-        <div
-          id="mobile-nav-menu"
-          className={styles.mobileDropdown}
-          role="menu"
-        >
+        <div id="mobile-nav-menu" className={styles.mobileDropdown}>
           {links.map((link) => (
             <Link
               key={`${link.href}:${link.label}`}
               href={link.href}
-              role="menuitem"
               aria-current={pathname === link.href ? 'page' : undefined}
               className={`${styles.mobileLink} ${
                 pathname === link.href ? styles.mobileLinkActive : ''
@@ -79,33 +105,30 @@ export function MobileHeader() {
               </div>
               <button
                 type="button"
-                role="menuitem"
                 className={styles.mobileLogout}
                 onClick={handleLogout}
               >
-                Logout
+                வெளியேறு
               </button>
             </>
           ) : (
             <>
               <Link
                 href="/login"
-                role="menuitem"
                 aria-current={pathname === '/login' ? 'page' : undefined}
                 className={`${styles.mobileLink} ${
                   pathname === '/login' ? styles.mobileLinkActive : ''
                 }`}
                 onClick={() => setIsOpen(false)}
               >
-                Login
+                உள்நுழை
               </Link>
               <Link
                 href="/register"
-                role="menuitem"
                 className={styles.mobileBtnGold}
                 onClick={() => setIsOpen(false)}
               >
-                Register
+                பதிவு செய்
               </Link>
             </>
           )}
