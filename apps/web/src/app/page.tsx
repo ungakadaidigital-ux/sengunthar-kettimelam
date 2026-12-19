@@ -41,7 +41,13 @@ type ProfileSearchResponse = {
   items?: SearchProfile[] | null;
 };
 
-type LoadStatus = 'idle' | 'loading' | 'ready' | 'empty' | 'error';
+type LoadStatus =
+  | 'idle'
+  | 'loading'
+  | 'ready'
+  | 'empty'
+  | 'error'
+  | 'locked';
 
 type SearchFilters = {
   gender: string;
@@ -70,9 +76,13 @@ function ProfileCard({ profile }: { profile: SearchProfile }) {
           />
         ) : (
           <div className={styles.privatePhoto}>
-            <span className={styles.privatePhotoMark} aria-hidden="true">◇</span>
+            <span className={styles.privatePhotoMark} aria-hidden="true">
+              ◇
+            </span>
             <p>
-              {photo?.url ? 'புகைப்படம் தனியுரிமையுடன்' : 'புகைப்படம் இல்லை'}
+              {photo?.url
+                ? 'புகைப்படம் தனியுரிமையுடன்'
+                : 'புகைப்படம் இல்லை'}
             </p>
           </div>
         )}
@@ -116,9 +126,12 @@ export default function HomePage() {
       const items = res.items ?? [];
       setFeatured(items);
       setFeaturedStatus(items.length > 0 ? 'ready' : 'empty');
-    } catch {
+    } catch (err) {
+      const status = (err as { status?: number })?.status;
       setFeatured([]);
-      setFeaturedStatus('error');
+      setFeaturedStatus(
+        status === 401 || status === 403 ? 'locked' : 'error',
+      );
     }
   }, []);
 
@@ -166,9 +179,12 @@ export default function HomePage() {
           block: 'start',
         });
       }, 80);
-    } catch {
+    } catch (err) {
+      const status = (err as { status?: number })?.status;
       setResults([]);
-      setSearchStatus('error');
+      setSearchStatus(
+        status === 401 || status === 403 ? 'locked' : 'error',
+      );
     }
   }
 
@@ -204,27 +220,21 @@ export default function HomePage() {
                 வரன்களைத் தேடுங்கள்
               </Link>
             </div>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                marginTop: '16px',
-                padding: '8px 14px',
-                background: '#FFF7DC',
-                border: '1px solid #E8C96A',
-                borderRadius: '999px',
-                color: '#6B4E00',
-                fontSize: '13px',
-                fontWeight: 700,
-                lineHeight: 1.2,
-              }}
-            >
-              <span aria-hidden="true">💐</span>
+            <div className={styles.freeForWomen}>
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+              </svg>
               பெண்களுக்கு அனைத்தும் இலவசம்
             </div>
             <p className={styles.heroNote}>
-              கைபேசி OTP மூலம் பாதுகாப்பான உள்நுழைவு
+              கைபேசிக்கு வரும் 6 இலக்க OTP எண்ணை உள்ளிட்டு
+              பாதுகாப்பாக உள்நுழையலாம்.
             </p>
           </div>
 
@@ -244,7 +254,9 @@ export default function HomePage() {
                 <li className={styles.trustItem}>
                   <span className={styles.trustNumber}>01</span>
                   <div>
-                    <strong className={styles.trustTitle}>சுயவிவர மதிப்பாய்வு</strong>
+                    <strong className={styles.trustTitle}>
+                      சுயவிவர மதிப்பாய்வு
+                    </strong>
                     <p className={styles.trustCopy}>
                       சுயவிவரங்கள் நிர்வாகக் குழுவால் மதிப்பாய்வு
                       செய்யப்படுகின்றன.
@@ -254,7 +266,9 @@ export default function HomePage() {
                 <li className={styles.trustItem}>
                   <span className={styles.trustNumber}>02</span>
                   <div>
-                    <strong className={styles.trustTitle}>புகைப்படத் தனியுரிமை</strong>
+                    <strong className={styles.trustTitle}>
+                      புகைப்படத் தனியுரிமை
+                    </strong>
                     <p className={styles.trustCopy}>
                       உங்கள் தனியுரிமை அமைப்புகளின்படி படங்கள் காட்டப்படும்.
                     </p>
@@ -263,7 +277,9 @@ export default function HomePage() {
                 <li className={styles.trustItem}>
                   <span className={styles.trustNumber}>03</span>
                   <div>
-                    <strong className={styles.trustTitle}>தமிழ் மொழி வழிகாட்டல்</strong>
+                    <strong className={styles.trustTitle}>
+                      தமிழ் மொழி வழிகாட்டல்
+                    </strong>
                     <p className={styles.trustCopy}>
                       தெளிவான தமிழ் இடைமுகம், எல்லா திரைகளிலும்.
                     </p>
@@ -311,7 +327,9 @@ export default function HomePage() {
             </div>
 
             <div className={styles.field}>
-              <label htmlFor="search-age" className={styles.label}>வயது</label>
+              <label htmlFor="search-age" className={styles.label}>
+                வயது
+              </label>
               <select
                 id="search-age"
                 name="age"
@@ -381,7 +399,8 @@ export default function HomePage() {
                 )}
               </Button>
               <p className={styles.searchHint}>
-                தேடல் முடிவுகள் உங்கள் உள்நுழைவு அனுமதியின்படி காட்டப்படும்.
+                தேடல் முடிவுகள் உங்கள் உள்நுழைவு அனுமதியின்படி
+                காட்டப்படும்.
               </p>
             </div>
           </form>
@@ -416,14 +435,33 @@ export default function HomePage() {
               </>
             ) : null}
 
+            {searchStatus === 'locked' ? (
+              <div className={styles.stateBox}>
+                <h3 className={styles.stateTitle}>
+                  உள்நுழைந்து வரன்களைத் தேடுங்கள்
+                </h3>
+                <p className={styles.stateText}>
+                  தேடல் முடிவுகளைப் பார்க்க கைபேசி OTP மூலம் பாதுகாப்பாக
+                  உள்நுழையுங்கள்.
+                </p>
+                <div className={styles.stateActions}>
+                  <Link href="/login" className={styles.inlineButton}>
+                    உள்நுழைய
+                  </Link>
+                  <Link href="/register" className={styles.inlineLink}>
+                    பதிவு செய்ய
+                  </Link>
+                </div>
+              </div>
+            ) : null}
+
             {searchStatus === 'error' ? (
               <div className={styles.stateBox} role="alert">
                 <h3 className={styles.stateTitle}>
                   தேடலை முடிக்க முடியவில்லை
                 </h3>
                 <p className={styles.stateText}>
-                  உள்நுழைவு தேவைப்படலாம் அல்லது இணைப்பில் சிக்கல்
-                  இருக்கலாம். மீண்டும் முயற்சிக்கவும்.
+                  இணைப்பில் சிக்கல் இருக்கலாம். மீண்டும் முயற்சிக்கவும்.
                 </p>
                 <div className={styles.stateActions}>
                   <button
@@ -433,9 +471,6 @@ export default function HomePage() {
                   >
                     மீண்டும் முயற்சி
                   </button>
-                  <Link href="/login" className={styles.inlineLink}>
-                    உள்நுழைய
-                  </Link>
                 </div>
               </div>
             ) : null}
@@ -464,6 +499,7 @@ export default function HomePage() {
       <section
         className={styles.profilesSection}
         aria-labelledby="new-profiles-title"
+        aria-busy={featuredStatus === 'loading' || undefined}
       >
         <div className="container">
           <div className={styles.sectionHead}>
@@ -481,14 +517,32 @@ export default function HomePage() {
             </div>
           ) : null}
 
+          {featuredStatus === 'locked' ? (
+            <div className={styles.stateBox}>
+              <h3 className={styles.stateTitle}>
+                உள்நுழைந்து புதிய வரன்களைக் காணுங்கள்
+              </h3>
+              <p className={styles.stateText}>
+                கைபேசி OTP மூலம் பாதுகாப்பாக உள்நுழைந்து, சமீபத்தில்
+                இணைந்த சுயவிவரங்களைப் பாருங்கள்.
+              </p>
+              <div className={styles.stateActions}>
+                <Link href="/login" className={styles.inlineButton}>
+                  உள்நுழைய
+                </Link>
+                <Link href="/register" className={styles.inlineLink}>
+                  பதிவு செய்ய
+                </Link>
+              </div>
+            </div>
+          ) : null}
+
           {featuredStatus === 'error' ? (
             <div className={styles.stateBox} role="alert">
               <h3 className={styles.stateTitle}>
-                புதிய வரன்களைப் பெற முடியவில்லை
+                இப்போது ஏற்ற இயலவில்லை
               </h3>
-              <p className={styles.stateText}>
-                உள்நுழைவு தேவைப்படலாம் அல்லது இணைப்பில் சிக்கல் இருக்கலாம்.
-              </p>
+              <p className={styles.stateText}>மீண்டும் முயற்சிக்கவும்.</p>
               <div className={styles.stateActions}>
                 <button
                   type="button"
@@ -497,9 +551,6 @@ export default function HomePage() {
                 >
                   மீண்டும் முயற்சி
                 </button>
-                <Link href="/login" className={styles.inlineLink}>
-                  உள்நுழைய
-                </Link>
               </div>
             </div>
           ) : null}
@@ -507,11 +558,16 @@ export default function HomePage() {
           {featuredStatus === 'empty' ? (
             <div className={styles.stateBox}>
               <h3 className={styles.stateTitle}>
-                இன்னும் வரன்கள் பதிவாகவில்லை
+                விரைவில் புதிய வரன்கள் இங்கே காட்டப்படும்
               </h3>
-              <p className={styles.stateText}>
-                சமீபத்திய சுயவிவரங்கள் வந்ததும் இங்கே தோன்றும்.
-              </p>
+              <div className={styles.stateActions}>
+                <Link href="/register" className={styles.inlineButton}>
+                  இப்போதே பதிவு செய்யுங்கள்
+                </Link>
+                <Link href="/matches" className={styles.inlineLink}>
+                  வரன்களைத் தேடுங்கள்
+                </Link>
+              </div>
             </div>
           ) : null}
 
