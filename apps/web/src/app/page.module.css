@@ -7,7 +7,6 @@
   --ink: var(--text, #1f1410);
   --muted: var(--text-muted, #6b5b52);
   --line: var(--border, #e5ddd7);
-  --danger: var(--danger, #b3261e);
   --surface: var(--bg-card, #ffffff);
   background: var(--paper);
   color: var(--ink);
@@ -33,7 +32,6 @@
   color: var(--brand);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.02em;
 }
 
 .eyebrow {
@@ -48,8 +46,7 @@
   margin: 0;
   color: var(--brand);
   font-size: clamp(38px, 10vw, 62px);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 
 .titleAccent {
@@ -108,10 +105,30 @@
   border-color: var(--brand);
 }
 
+.freeForWomen {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 10px 16px;
+  background: #fff7dc;
+  border: 1px solid #e8c96a;
+  border-radius: 999px;
+  color: #6b4e00;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.freeForWomen svg {
+  flex-shrink: 0;
+}
+
 .heroNote {
   margin: 14px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 .heroPanel {
@@ -130,21 +147,15 @@
   color: #fff;
 }
 
-/* Centered gold logo watermark.
-   Logo image has an opaque white background.
-   invert(1) turns white -> black; sepia/saturate/hue-rotate/brightness
-   re-tints the artwork to warm gold; mix-blend-mode: screen makes the
-   black background fully transparent so only the gold emblem glows. */
 .panelMark {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 280px;
-  height: 280px;
-  max-width: 85%;
+  bottom: 12px;
+  right: 12px;
+  width: 140px;
+  height: 140px;
+  max-width: 45%;
   object-fit: contain;
-  transform: translate(-50%, -50%);
-  opacity: 0.18;
+  opacity: 0.1;
   filter: invert(1) sepia(1) saturate(4) hue-rotate(-10deg) brightness(1.35);
   mix-blend-mode: screen;
   border-radius: 50%;
@@ -198,19 +209,19 @@
   display: block;
   color: #fff;
   font-size: 15px;
+  line-height: 1.35;
 }
 
 .trustCopy {
   margin: 4px 0 0;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 13px;
-  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 15px;
+  line-height: 1.55;
 }
 
 .searchSection,
 .resultsSection,
-.profilesSection,
-.trustSection {
+.profilesSection {
   padding: 56px 0;
 }
 
@@ -227,7 +238,7 @@
   margin: 0;
   color: var(--brand);
   font-size: clamp(28px, 5vw, 40px);
-  line-height: 1.2;
+  line-height: 1.3;
 }
 
 .sectionCopy {
@@ -262,7 +273,7 @@
 .select,
 .input {
   width: 100%;
-  min-height: 46px;
+  min-height: 48px;
   padding: 11px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -291,8 +302,8 @@
 .searchHint {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 .resultsSection {
@@ -300,14 +311,12 @@
 }
 
 .profileGrid,
-.skeletonGrid,
-.trustGrid {
+.skeletonGrid {
   display: grid;
   gap: 18px;
 }
 
-.profileCard,
-.trustCard {
+.profileCard {
   overflow: hidden;
   border: 1px solid rgba(123, 30, 58, 0.1);
   border-radius: 18px;
@@ -428,7 +437,7 @@
 
 .inlineButton,
 .inlineLink {
-  min-height: 42px;
+  min-height: 44px;
   padding: 10px 16px;
   border-radius: 10px;
   font-family: inherit;
@@ -436,6 +445,9 @@
   font-weight: 700;
   cursor: pointer;
   text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .inlineButton {
@@ -445,40 +457,9 @@
 }
 
 .inlineLink {
-  display: inline-flex;
-  align-items: center;
   border: 1px solid rgba(123, 30, 58, 0.22);
   background: #fff;
   color: var(--brand);
-}
-
-.trustSection {
-  background: #fff8f0;
-}
-
-.trustCard {
-  padding: 22px;
-}
-
-.trustIndex {
-  display: inline-flex;
-  margin-bottom: 14px;
-  color: var(--gold);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.trustCardTitle {
-  margin: 0 0 8px;
-  color: var(--brand);
-  font-size: 19px;
-}
-
-.trustCardText {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.65;
 }
 
 .closing {
@@ -503,13 +484,13 @@
   margin: 0;
   color: #fff;
   font-size: clamp(28px, 6vw, 42px);
-  line-height: 1.25;
+  line-height: 1.3;
 }
 
 .closingText {
   max-width: 620px;
   margin: 12px auto 0;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.82);
   line-height: 1.65;
 }
 
@@ -557,7 +538,23 @@
   border: 0;
 }
 
-@media (min-width: 760px) {
+@media (max-width: 767px) {
+  .heroActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .heroActions .primaryAction,
+  .heroActions .secondaryAction {
+    width: 100%;
+  }
+
+  .panelMark {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
   .searchCard {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 24px;
@@ -568,8 +565,7 @@
   }
 
   .profileGrid,
-  .skeletonGrid,
-  .trustGrid {
+  .skeletonGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -580,11 +576,6 @@
     gap: 56px;
   }
 
-  .searchCard {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
-  }
-
   .searchAction {
     grid-column: 1 / -1;
     grid-template-columns: minmax(220px, 320px) 1fr;
@@ -593,10 +584,6 @@
 
   .profileGrid,
   .skeletonGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .trustGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
