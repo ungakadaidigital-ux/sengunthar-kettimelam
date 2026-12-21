@@ -1,15 +1,24 @@
 import '@kettimelam/ui/styles.css';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { tamilFont, interFont } from '../lib/fonts';
 import { MobileHeader } from '@/components/MobileHeader';
 import { DesktopNav } from '@/components/DesktopNav';
 import { BrandHeader } from '@/components/BrandHeader';
+import { MobileBottomNav } from '@/components/MobileBottomNav';
+import { AppMain, AppFooter } from '@/components/AppShell';
+import { PhoneRightActions } from '@/components/PhoneRightActions';
 
 export const metadata: Metadata = {
   title: 'செங்குந்தர் கெட்டிமேளம் — தமிழ் திருமணத் தளம்',
   description:
     'செங்குந்தர் சமூகத்திற்கான தமிழ் திருமணத் தளம். சமூக நம்பிக்கையுடன் உங்கள் வாழ்க்கைத் துணையைத் தேடுங்கள். பெண்களுக்கு அனைத்தும் இலவசம்.',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({
@@ -31,9 +40,9 @@ export default function RootLayout({
 
         <BrandHeader />
 
-        <main style={{ minHeight: '80vh', flex: 1 }}>{children}</main>
+        <AppMain style={{ minHeight: '80vh', flex: 1 }}>{children}</AppMain>
 
-        <footer
+        <AppFooter
           style={{
             background: '#1F1410',
             color: 'white',
@@ -47,7 +56,9 @@ export default function RootLayout({
               உரிமைகளும் பாதுகாக்கப்பட்டவை.
             </p>
           </div>
-        </footer>
+        </AppFooter>
+
+        <MobileBottomNav />
       </body>
     </html>
   );
@@ -59,6 +70,7 @@ function Header() {
       style={{
         background: '#7B1E3A',
         padding: '10px 0',
+        paddingTop: 'max(10px, env(safe-area-inset-top))',
         position: 'sticky',
         top: 0,
         zIndex: 50,
@@ -133,6 +145,7 @@ function Header() {
 
         <DesktopNav />
         <MobileHeader />
+        <PhoneRightActions />
       </div>
     </header>
   );
