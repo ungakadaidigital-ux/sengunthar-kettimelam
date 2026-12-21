@@ -302,9 +302,8 @@
   }
 }
 
-/* Padding for main and footer when the bottom bar is visible */
 @media (max-width: 767px) {
-  :global(.has-mobile-bottom-nav) {
+  .navShell :global(.has-mobile-bottom-nav) {
     padding-bottom: calc(64px + env(safe-area-inset-bottom));
   }
 }
