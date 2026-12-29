@@ -18,8 +18,6 @@ export class InterestsService {
     });
     if (existing) throw new BadRequestException('Interest already sent');
 
-    // Phase C: FREE male users limited to 10 interests per 30 days.
-    // Women and PREMIUM subscribers have no limit.
     const hasUnlimited = await this.hasUnlimitedAccess(senderId);
     if (!hasUnlimited) {
       const since = new Date(
@@ -66,25 +64,36 @@ export class InterestsService {
     const [sent, received] = await Promise.all([
       this.prisma.interest.findMany({
         where: { senderId: userId },
-        include: { receiver: { include: { profile: true } } },
+        include: {
+          receiver: {
+            include: {
+              profile: {
+                include: {
+                  verification: { select: { status: true } },
+                },
+              },
+            },
+          },
+        },
       }),
       this.prisma.interest.findMany({
         where: { receiverId: userId },
-        include: { sender: { include: { profile: true } } },
+        include: {
+          sender: {
+            include: {
+              profile: {
+                include: {
+                  verification: { select: { status: true } },
+                },
+              },
+            },
+          },
+        },
       }),
     ]);
     return { sent, received };
   }
 
-  /**
-   * Returns true if the user should have unlimited access
-   * (women and PREMIUM subscribers).
-   *
-   * Note: this does NOT perform lazy backfill for WOMEN_FREE
-   * subscriptions — the gender check covers women regardless of
-   * whether a subscription row exists yet. Lazy backfill is
-   * handled by ProfilesService on profile view.
-   */
   private async hasUnlimitedAccess(userId: string): Promise<boolean> {
     const profile = await this.prisma.matrimonyProfile.findUnique({
       where: { userId },
