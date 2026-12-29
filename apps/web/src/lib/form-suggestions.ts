@@ -67,6 +67,23 @@ export const OCCUPATION_OPTIONS = [
   'மற்றவை',
 ];
 
+export const EMPLOYED_IN_OPTIONS = [
+  'அரசு',
+  'தனியார்',
+  'வணிகம்',
+  'சுயதொழில்',
+  'வேளாண்மை',
+  'மற்றவை',
+];
+
+export const DIET_OPTIONS = ['சைவம்', 'அசைவம்', 'முட்டை சைவம்'];
+
+export const SMOKING_OPTIONS = ['இல்லை', 'ஆம்', 'அரிதாக'];
+
+export const DRINKING_OPTIONS = ['இல்லை', 'ஆம்', 'அரிதாக'];
+
+export const PHYSICAL_STATUS_OPTIONS = ['சாதாரணம்', 'மற்றவை'];
+
 export const NAKSHATRAMS = [
   'அஸ்வினி', 'பரணி', 'கார்த்திகை', 'ரோகிணி', 'மிருகசீரிஷம்',
   'திருவாதிரை', 'புனர்பூசம்', 'பூசம்', 'ஆயில்யம்', 'மகம்',
