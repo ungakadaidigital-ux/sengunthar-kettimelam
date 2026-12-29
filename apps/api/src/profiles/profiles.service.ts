@@ -29,6 +29,7 @@ export class ProfilesService {
         horoscopeDetails: true,
         photos: true,
         partnerPreference: true,
+        verification: true,
       },
     });
     if (!profile) throw new NotFoundException('Profile not found');
@@ -52,9 +53,19 @@ export class ProfilesService {
           maritalStatus: dto.maritalStatus,
           highestEducation: dto.highestEducation,
           occupation: dto.occupation,
+          companyName: dto.companyName,
+          employedIn: dto.employedIn,
+          annualIncome: dto.annualIncome,
           workLocation: dto.workLocation,
           city: dto.city,
           state: dto.state,
+          pincode: dto.pincode,
+          kootam: dto.kootam,
+          subCaste: dto.subCaste,
+          diet: dto.diet,
+          smoking: dto.smoking,
+          drinking: dto.drinking,
+          physicalStatus: dto.physicalStatus,
           aboutMe: dto.aboutMe,
         },
       });
@@ -97,9 +108,19 @@ export class ProfilesService {
         maritalStatus: dto.maritalStatus,
         highestEducation: dto.highestEducation,
         occupation: dto.occupation,
+        companyName: dto.companyName,
+        employedIn: dto.employedIn,
+        annualIncome: dto.annualIncome,
         workLocation: dto.workLocation,
         city: dto.city,
         state: dto.state,
+        pincode: dto.pincode,
+        kootam: dto.kootam,
+        subCaste: dto.subCaste,
+        diet: dto.diet,
+        smoking: dto.smoking,
+        drinking: dto.drinking,
+        physicalStatus: dto.physicalStatus,
         aboutMe: dto.aboutMe,
       },
     });
@@ -113,6 +134,7 @@ export class ProfilesService {
       location,
       education,
       occupation,
+      kootam,
       maritalStatus,
       page = 1,
       pageSize = 10,
@@ -130,6 +152,9 @@ export class ProfilesService {
         : undefined,
       occupation: occupation
         ? { contains: occupation, mode: 'insensitive' }
+        : undefined,
+      kootam: kootam
+        ? { contains: kootam, mode: 'insensitive' }
         : undefined,
     };
 
@@ -159,6 +184,9 @@ export class ProfilesService {
             where: { isPrimary: true },
             select: { url: true, privacy: true },
           },
+          verification: {
+            select: { status: true },
+          },
         },
       }),
       this.prisma.matrimonyProfile.count({ where }),
@@ -180,6 +208,7 @@ export class ProfilesService {
         familyDetails: true,
         horoscopeDetails: true,
         photos: true,
+        verification: true,
         user: { select: { email: true, phone: true } },
       },
     });
