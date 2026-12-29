@@ -9,6 +9,7 @@ export class SearchProfileDto {
   @IsOptional() @IsString() location?: string;
   @IsOptional() @IsString() education?: string;
   @IsOptional() @IsString() occupation?: string;
+  @IsOptional() @IsString() kootam?: string;
   @IsOptional() @IsEnum(MaritalStatus) maritalStatus?: MaritalStatus;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) page?: number = 1;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) pageSize?: number = 10;
