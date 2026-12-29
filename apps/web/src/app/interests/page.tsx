@@ -2,6 +2,10 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import {
+  VerifiedBadge,
+  isProfileVerified,
+} from '@/components/VerifiedBadge';
 
 const FREE_INTEREST_LIMIT = 10;
 const FREE_WINDOW_DAYS = 30;
@@ -212,84 +216,88 @@ export default function InterestsPage() {
             marginBottom: '40px',
           }}
         >
-          {received.map((i) => (
-            <div
-              key={i.id}
-              className="sg-card"
-              style={{
-                background: '#fff',
-                borderRadius: '12px',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
-              }}
-            >
-              <div className="sg-card-body" style={{ padding: '24px' }}>
-                <h3
-                  style={{
-                    margin: '0 0 8px 0',
-                    color: '#7B1E3A',
-                    fontSize: '18px',
-                  }}
-                >
-                  {i.sender?.profile?.fullName || 'தெரியாதவர்'}
-                </h3>
-                <p
-                  style={{
-                    fontSize: '14px',
-                    color: '#6B5B52',
-                    margin: '0 0 16px 0',
-                  }}
-                >
-                  {i.sender?.profile?.occupation || 'தொழில் இல்லை'} |{' '}
-                  {i.sender?.profile?.workLocation || 'இருப்பிடம் இல்லை'}
-                </p>
-
-                {i.status === 'PENDING' ? (
-                  <div style={{ display: 'flex', gap: '12px' }}>
-                    <button
-                      onClick={() => handleRespond(i.id, 'ACCEPTED')}
-                      style={{
-                        flex: 1,
-                        padding: '10px',
-                        background: '#7B1E3A',
-                        color: '#fff',
-                        borderRadius: '6px',
-                        fontWeight: 'bold',
-                        border: 'none',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      ஏற்றுக்கொள்
-                    </button>
-                    <button
-                      onClick={() => handleRespond(i.id, 'DECLINED')}
-                      style={{
-                        flex: 1,
-                        padding: '10px',
-                        background: '#F0EBE8',
-                        color: '#7B1E3A',
-                        borderRadius: '6px',
-                        fontWeight: 'bold',
-                        border: '1px solid #7B1E3A',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      நிராகரி
-                    </button>
-                  </div>
-                ) : (
-                  <span
+          {received.map((i) => {
+            const verified = isProfileVerified(i.sender?.profile);
+            return (
+              <div
+                key={i.id}
+                className="sg-card"
+                style={{
+                  background: '#fff',
+                  borderRadius: '12px',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
+                }}
+              >
+                <div className="sg-card-body" style={{ padding: '24px' }}>
+                  <h3
                     style={{
-                      fontWeight: 'bold',
-                      color: i.status === 'ACCEPTED' ? 'green' : 'red',
-                      fontSize: '14px',
+                      margin: '0 0 8px 0',
+                      color: '#7B1E3A',
+                      fontSize: '18px',
                     }}
                   >
-                    {getStatusText(i.status)}
-                  </span>
-                )}
+                    {i.sender?.profile?.fullName || 'தெரியாதவர்'}
+                    {verified ? <VerifiedBadge /> : null}
+                  </h3>
+                  <p
+                    style={{
+                      fontSize: '14px',
+                      color: '#6B5B52',
+                      margin: '0 0 16px 0',
+                    }}
+                  >
+                    {i.sender?.profile?.occupation || 'தொழில் இல்லை'} |{' '}
+                    {i.sender?.profile?.workLocation || 'இருப்பிடம் இல்லை'}
+                  </p>
+
+                  {i.status === 'PENDING' ? (
+                    <div style={{ display: 'flex', gap: '12px' }}>
+                      <button
+                        onClick={() => handleRespond(i.id, 'ACCEPTED')}
+                        style={{
+                          flex: 1,
+                          padding: '10px',
+                          background: '#7B1E3A',
+                          color: '#fff',
+                          borderRadius: '6px',
+                          fontWeight: 'bold',
+                          border: 'none',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        ஏற்றுக்கொள்
+                      </button>
+                      <button
+                        onClick={() => handleRespond(i.id, 'DECLINED')}
+                        style={{
+                          flex: 1,
+                          padding: '10px',
+                          background: '#F0EBE8',
+                          color: '#7B1E3A',
+                          borderRadius: '6px',
+                          fontWeight: 'bold',
+                          border: '1px solid #7B1E3A',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        நிராகரி
+                      </button>
+                    </div>
+                  ) : (
+                    <span
+                      style={{
+                        fontWeight: 'bold',
+                        color: i.status === 'ACCEPTED' ? 'green' : 'red',
+                        fontSize: '14px',
+                      }}
+                    >
+                      {getStatusText(i.status)}
+                    </span>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -318,38 +326,43 @@ export default function InterestsPage() {
             gap: '20px',
           }}
         >
-          {sent.map((i) => (
-            <div
-              key={i.id}
-              className="sg-card"
-              style={{
-                background: '#fff',
-                borderRadius: '12px',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
-              }}
-            >
-              <div className="sg-card-body" style={{ padding: '24px' }}>
-                <h3
-                  style={{
-                    margin: '0 0 8px 0',
-                    color: '#7B1E3A',
-                    fontSize: '18px',
-                  }}
-                >
-                  அனுப்பப்பட்டவர்: {i.receiver?.profile?.fullName || 'பயனர்'}
-                </h3>
-                <span
-                  style={{
-                    fontWeight: 'bold',
-                    color: 'var(--primary)',
-                    fontSize: '14px',
-                  }}
-                >
-                  நிலை: {getStatusText(i.status)}
-                </span>
+          {sent.map((i) => {
+            const verified = isProfileVerified(i.receiver?.profile);
+            return (
+              <div
+                key={i.id}
+                className="sg-card"
+                style={{
+                  background: '#fff',
+                  borderRadius: '12px',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
+                }}
+              >
+                <div className="sg-card-body" style={{ padding: '24px' }}>
+                  <h3
+                    style={{
+                      margin: '0 0 8px 0',
+                      color: '#7B1E3A',
+                      fontSize: '18px',
+                    }}
+                  >
+                    அனுப்பப்பட்டவர்:{' '}
+                    {i.receiver?.profile?.fullName || 'பயனர்'}
+                    {verified ? <VerifiedBadge /> : null}
+                  </h3>
+                  <span
+                    style={{
+                      fontWeight: 'bold',
+                      color: 'var(--primary)',
+                      fontSize: '14px',
+                    }}
+                  >
+                    நிலை: {getStatusText(i.status)}
+                  </span>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
