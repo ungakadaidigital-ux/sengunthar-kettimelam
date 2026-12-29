@@ -6,6 +6,7 @@ import {
   ParseUUIDPipe,
   Post,
   Patch,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ProfilesService } from './profiles.service';
@@ -55,7 +56,7 @@ export class ProfilesController {
   @UseGuards(JwtAuthGuard)
   searchProfiles(
     @CurrentUser('id') userId: string,
-    @Param() dto: SearchProfileDto,
+    @Query() dto: SearchProfileDto,
   ) {
     return this.profiles.searchProfiles(userId, dto);
   }
