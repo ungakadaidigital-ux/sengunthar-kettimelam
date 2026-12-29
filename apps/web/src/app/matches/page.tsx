@@ -7,6 +7,10 @@ import {
   EDUCATION_OPTIONS,
   OCCUPATION_OPTIONS,
 } from '@/lib/form-suggestions';
+import {
+  VerifiedBadge,
+  isProfileVerified,
+} from '@/components/VerifiedBadge';
 
 export default function MatchesPage() {
   const [profiles, setProfiles] = useState<any[]>([]);
@@ -16,6 +20,7 @@ export default function MatchesPage() {
     occupation: '',
     ageMin: '',
     ageMax: '',
+    kootam: '',
   });
   const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
@@ -32,6 +37,7 @@ export default function MatchesPage() {
       if (search.occupation) params.append('occupation', search.occupation);
       if (search.ageMin) params.append('ageMin', search.ageMin);
       if (search.ageMax) params.append('ageMax', search.ageMax);
+      if (search.kootam) params.append('kootam', search.kootam);
 
       const res = await api.get<any>(`/profiles/search?${params.toString()}`);
       setProfiles(res.items ?? []);
@@ -147,6 +153,33 @@ export default function MatchesPage() {
             onChange={(e) =>
               setSearch({ ...search, occupation: e.target.value })
             }
+            style={{
+              width: '100%',
+              padding: '10px',
+              borderRadius: '6px',
+              border: '1px solid #ccc',
+            }}
+          />
+        </div>
+
+        <div className="sg-form-group">
+          <label
+            className="sg-label"
+            htmlFor="search-kootam"
+            style={{
+              fontWeight: 'bold',
+              marginBottom: '8px',
+              display: 'block',
+            }}
+          >
+            கூத்தம் (குலம்)
+          </label>
+          <input
+            id="search-kootam"
+            className="sg-input"
+            placeholder="உ.ம். காரியம்"
+            value={search.kootam}
+            onChange={(e) => setSearch({ ...search, kootam: e.target.value })}
             style={{
               width: '100%',
               padding: '10px',
@@ -292,81 +325,92 @@ export default function MatchesPage() {
           </p>
         )}
 
-        {profiles.map((p) => (
-          <div
-            key={p.id}
-            className="sg-card"
-            style={{
-              background: '#fff',
-              borderRadius: '12px',
-              overflow: 'hidden',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
-            }}
-          >
+        {profiles.map((p) => {
+          const verified = isProfileVerified(p);
+          const metaParts = [
+            p.occupation,
+            p.workLocation,
+            p.kootam,
+          ].filter(Boolean);
+
+          return (
             <div
+              key={p.id}
+              className="sg-card"
               style={{
-                height: '220px',
-                background: '#F0EBE8',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#C9B8AE',
+                background: '#fff',
+                borderRadius: '12px',
+                overflow: 'hidden',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
               }}
             >
-              {p.photos?.[0] ? (
-                <img
-                  src={p.photos[0].url}
-                  alt={p.fullName}
+              <div
+                style={{
+                  height: '220px',
+                  background: '#F0EBE8',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#C9B8AE',
+                }}
+              >
+                {p.photos?.[0] && p.photos[0].privacy === 'PUBLIC' ? (
+                  <img
+                    src={p.photos[0].url}
+                    alt={p.fullName}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                    }}
+                  />
+                ) : (
+                  '[ புகைப்படம் இல்லை ]'
+                )}
+              </div>
+              <div className="sg-card-body" style={{ padding: '20px' }}>
+                <h2
+                  style={{
+                    fontSize: '20px',
+                    fontWeight: 'bold',
+                    color: '#7B1E3A',
+                    margin: '0 0 8px 0',
+                  }}
+                >
+                  {p.fullName}
+                  {verified ? <VerifiedBadge /> : null}
+                </h2>
+                <p
+                  style={{
+                    fontSize: '14px',
+                    color: '#6B5B52',
+                    margin: '0 0 16px 0',
+                  }}
+                >
+                  {metaParts.length > 0
+                    ? metaParts.join(' | ')
+                    : 'குறிப்பிடப்படவில்லை'}
+                </p>
+                <Link
+                  href={`/matches/${p.id}`}
                   style={{
                     width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
+                    display: 'block',
+                    textAlign: 'center',
+                    textDecoration: 'none',
+                    background: '#7B1E3A',
+                    color: '#fff',
+                    padding: '10px',
+                    borderRadius: '6px',
+                    fontWeight: 'bold',
                   }}
-                />
-              ) : (
-                '[ புகைப்படம் இல்லை ]'
-              )}
+                >
+                  விவரம் காண்க
+                </Link>
+              </div>
             </div>
-            <div className="sg-card-body" style={{ padding: '20px' }}>
-              <h2
-                style={{
-                  fontSize: '20px',
-                  fontWeight: 'bold',
-                  color: '#7B1E3A',
-                  margin: '0 0 8px 0',
-                }}
-              >
-                {p.fullName}
-              </h2>
-              <p
-                style={{
-                  fontSize: '14px',
-                  color: '#6B5B52',
-                  margin: '0 0 16px 0',
-                }}
-              >
-                {p.occupation || 'குறிப்பிடப்படவில்லை'} |{' '}
-                {p.workLocation || 'குறிப்பிடப்படவில்லை'}
-              </p>
-              <Link
-                href={`/matches/${p.id}`}
-                style={{
-                  width: '100%',
-                  display: 'block',
-                  textAlign: 'center',
-                  textDecoration: 'none',
-                  background: '#7B1E3A',
-                  color: '#fff',
-                  padding: '10px',
-                  borderRadius: '6px',
-                  fontWeight: 'bold',
-                }}
-              >
-                விவரம் காண்க
-              </Link>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
